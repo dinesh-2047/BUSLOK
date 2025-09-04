@@ -1,0 +1,34 @@
+
+import './App.css';
+import Footer from './components/Footer';
+import Navbar from './components/Navbar';
+import Home from './pages/Home';
+import Login from './pages/Login';
+import Signup from './pages/Signup';
+import Profile from './pages/Profile';
+import LostAndFound from './pages/LostAndFound';
+import RegisterComplaint from './pages/RegisterComplaint';
+import Bustrack from './pages/Bustrack';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+
+function App() {
+  return (
+    <Router>
+      <Navbar />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="/dashboard" element={<div>Dashboard Content Here</div>} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/lost-found" element={<LostAndFound />} />
+        <Route path="/register-complaint" element={<RegisterComplaint />} />
+        <Route path="/bus-track" element={<Bustrack />} />
+        {/* Add more routes here, e.g. <Route path="/about" element={<About />} /> */}
+      </Routes>
+      <Footer />
+    </Router>
+  );
+}
+
+export default App;
