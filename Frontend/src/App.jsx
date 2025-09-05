@@ -11,6 +11,7 @@ import RegisterComplaint from './pages/RegisterComplaint';
 import Bustrack from './pages/Bustrack';
 import RoadAlerts from './pages/RoadAlerts';
 import Complaints from './pages/Complaints'
+import About from './pages/About';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 function App() {
@@ -23,6 +24,7 @@ function App() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/dashboard" element={<div>Dashboard Content Here</div>} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/about" element={<About />} />
         <Route path="/lost-found" element={<LostAndFound />} />
         <Route path="/register-complaint" element={<RegisterComplaint />} />
         <Route path="/bus-track" element={<Bustrack />} />
