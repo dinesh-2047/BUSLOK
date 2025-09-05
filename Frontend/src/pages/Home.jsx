@@ -186,7 +186,7 @@ const Home = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-red-50 via-orange-50 to-white text-black relative overflow-hidden mt-16">
+  <div className="min-h-screen bg-gradient-to-br from-red-50 via-orange-50 to-white text-black relative overflow-hidden mt-4">
       {/* Background Effects */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div 
@@ -253,11 +253,11 @@ const Home = () => {
         {/* Hero Section with Red Bus Image and Animation */}
         <div className="text-center mb-32 flex flex-col md:flex-row items-center justify-between">
           {/* Left column: logo, text, buttons */}
-          <motion.div className="mb-8 md:mb-0 md:w-1/2 flex flex-col items-center w-full" variants={slideUpVariants}>
+          <motion.div className="mb-6 md:mb-0 md:w-1/2 flex flex-col items-center w-full" variants={slideUpVariants}>
             <motion.img 
               src={BusLokLogo}
               alt="BusLok"
-              className="mx-auto h-32 w-auto mb-6 filter drop-shadow-2xl"
+              className="mx-auto h-20 w-auto mb-3 filter drop-shadow-2xl md:h-32 md:mb-6"
               variants={logoVariants}
               initial="initial"
               animate="animate"
@@ -273,40 +273,40 @@ const Home = () => {
               <img 
                 src={busImage} 
                 alt="Red Bus"
-                className="w-full h-auto max-w-md mx-auto mb-6"
+                className="w-52 h-auto max-w-xs mx-auto mb-2 sm:w-64 sm:mb-3 md:w-full md:max-w-md md:mb-6"
               />
             </motion.div>
-            <p className="text-2xl md:text-4xl mb-6 font-light">
+            <p className="text-lg md:text-3xl lg:text-4xl mb-2 md:mb-3 font-light">
               Safe Journeys Through <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-600 font-bold">Punjab</span>
             </p>
-            <p className="text-lg text-gray-600 mb-12 max-w-4xl mx-auto leading-relaxed">
+            <p className="text-xs sm:text-sm text-gray-600 mb-4 sm:mb-6 max-w-xs sm:max-w-md mx-auto leading-relaxed md:text-base md:max-w-2xl md:mb-8 lg:text-lg lg:max-w-4xl lg:mb-12">
               Track buses in real-time, get instant alerts for road issues, report problems, and ensure safe travel in Punjab.
             </p>
             <motion.div 
-              className="flex flex-col sm:flex-row justify-center gap-6 mb-20"
+              className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4 mb-6 sm:mb-10 md:gap-6 md:mb-16 lg:mb-20"
               variants={slideUpVariants}
             >
               <motion.button 
-                className="group relative bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold py-5 px-10 rounded-2xl text-xl"
+                className="group relative bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold py-2 px-5 rounded-lg text-sm sm:py-3 sm:px-6 sm:rounded-xl sm:text-base md:py-5 md:px-10 md:rounded-2xl md:text-xl"
                 variants={pulseGlowVariants}
                 initial="initial"
                 animate="animate"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >
-                <span className="relative z-10 flex items-center gap-3">
-                  <Rocket className="w-5 h-5" />
+                <span className="relative z-10 flex items-center gap-2 md:gap-3">
+                  <Rocket className="w-4 h-4 md:w-5 md:h-5" />
                   Start Tracking
                   <motion.div
                     whileHover={{ x: 4 }}
                     transition={{ type: "spring", stiffness: 400 }}
                   >
-                    <ArrowRight className="w-5 h-5" />
+                    <ArrowRight className="w-4 h-4 md:w-5 md:h-5" />
                   </motion.div>
                 </span>
               </motion.button>
               <motion.button 
-                className="group bg-transparent border-2 border-red-500/50 text-red-600 hover:text-black font-bold py-5 px-10 rounded-2xl text-xl backdrop-blur-sm"
+                className="group bg-transparent border-2 border-red-500/50 text-red-600 hover:text-black font-bold py-2 px-5 rounded-lg text-sm backdrop-blur-sm sm:py-3 sm:px-6 sm:rounded-xl sm:text-base md:py-5 md:px-10 md:rounded-2xl md:text-xl"
                 whileHover={{ 
                   scale: 1.05, 
                   backgroundColor: "rgba(239, 68, 68, 0.1)",
@@ -314,14 +314,14 @@ const Home = () => {
                 }}
                 whileTap={{ scale: 0.95 }}
               >
-                <span className="flex items-center gap-3">
-                  <MapPin className="w-5 h-5" />
+                <span className="flex items-center gap-2 md:gap-3">
+                  <MapPin className="w-4 h-4 md:w-5 md:h-5" />
                   View Live Map
                   <motion.div
                     whileHover={{ rotate: 90 }}
                     transition={{ type: "spring", stiffness: 400 }}
                   >
-                    <Download className="w-5 h-5" />
+                    <Download className="w-4 h-4 md:w-5 md:h-5" />
                   </motion.div>
                 </span>
               </motion.button>
@@ -338,14 +338,14 @@ const Home = () => {
             <img 
               src={busImage} 
               alt="Red Bus"
-              className="w-full h-auto max-w-md mx-auto"
+              className="w-80 h-auto max-w-md mx-auto lg:w-full"
             />
           </motion.div>
         </div>
 
         {/* Stats Section */}
         <motion.div 
-          className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-5xl mx-auto mb-32"
+    className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 max-w-5xl mx-auto mb-16 md:mb-24 lg:mb-32"
           variants={slideUpVariants}
         >
           {stats.map((stat, index) => (
@@ -388,7 +388,7 @@ const Home = () => {
         </motion.div>
 
         {/* Features Section */}
-        <div className="mb-32">
+  <div className="mb-16 md:mb-24 lg:mb-32">
           <motion.div 
             className="text-center mb-16"
             variants={slideUpVariants}
@@ -486,7 +486,7 @@ const Home = () => {
 
         {/* Tracking Preview Section */}
         <motion.div 
-          className="mb-32 text-center"
+          className="mb-16 md:mb-24 lg:mb-32 text-center"
           variants={slideUpVariants}
         >
           <h2 className="text-5xl font-bold mb-8 bg-gradient-to-r from-red-500 to-orange-600 bg-clip-text text-transparent">
