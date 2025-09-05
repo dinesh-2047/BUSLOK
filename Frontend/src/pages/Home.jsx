@@ -48,7 +48,9 @@ const Home = () => {
       title: "Real-Time Bus Tracking",
       description: "Monitor bus locations, ETA, bus number, driver and conductor details instantly.",
       color: "from-green-500 to-lime-600",
-      delay: 0
+      delay: 0, 
+      link : "/bus-tracking",
+      linkTitle: "Track Your Bus",
     },
     {
       icon: AlertTriangle,
@@ -62,7 +64,10 @@ const Home = () => {
       title: "Road Condition Monitoring",
       description: "Live updates on road works, blocks, and alternative routes.",
       color: "from-blue-500 to-cyan-600",
-      delay: 0.4
+      delay: 0.4,
+      link : "road-alerts",
+      linkTitle : "Check Road Alerts"
+
     },
     {
       icon: Bell,
@@ -70,7 +75,8 @@ const Home = () => {
       description: "Quick system to report and track lost belongings on buses.",
       color: "from-purple-500 to-violet-600",
       delay: 0.6,
-      link: "/lost-found"
+      link: "/lost-found",
+      linkTitle : "View More"
     },
     {
       icon: Users,
@@ -78,7 +84,8 @@ const Home = () => {
       description: "Report bad behavior or issues with easy resolution tracking.",
       color: "from-yellow-500 to-amber-600",
       delay: 0.8,
-      link: "/register-complaint"
+      link: "/register-complaint",
+      linkTitle : "Check Complaints"
     },
     {
       icon: Globe,
@@ -459,7 +466,7 @@ const Home = () => {
                       to={feature.link}
                       className="text-sm font-semibold hover:underline flex items-center gap-2"
                     >
-                      {feature.title.includes('Lost') ? 'Lost & Found' : 'Register Complaint'}
+                      {feature.linkTitle}
                       <motion.div
                         animate={{ x: [0, 4, 0] }}
                         transition={{ duration: 2, repeat: Infinity }}

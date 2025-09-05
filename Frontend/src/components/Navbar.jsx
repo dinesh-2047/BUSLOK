@@ -26,7 +26,7 @@ const Navbar = () => {
   const location = useLocation();
 
   const navItems = [
-    { name: 'Bus Tracking', path: '/bus-track', icon: Bus },
+    { name: 'Bus Tracking', path: '/bus-tracking', icon: Bus },
     { name: 'Complaints', path: '/complaints', icon: AlertTriangle },
     { name: 'Road Alerts', path: '/road-alerts', icon: MapPin },
     { name: 'About', path: '/about', icon: Info },

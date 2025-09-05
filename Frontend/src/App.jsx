@@ -27,7 +27,7 @@ function App() {
         <Route path="/about" element={<About />} />
         <Route path="/lost-found" element={<LostAndFound />} />
         <Route path="/register-complaint" element={<RegisterComplaint />} />
-        <Route path="/bus-track" element={<Bustrack />} />
+        <Route path="/bus-tracking" element={<Bustrack />} />
         <Route path="/road-alerts" element={<RoadAlerts />} />
         <Route path="/complaints" element={<Complaints />} />
         {/* Add more routes here, e.g. <Route path="/about" element={<About />} /> */}
