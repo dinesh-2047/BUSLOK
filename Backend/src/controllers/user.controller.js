@@ -111,7 +111,12 @@ const verifyOtp = asyncHandler(async (req, res) => {
   // Auto-login: generate tokens and set cookies
   const { accessToken, refreshToken } = await generateAccessAndRefreshToken(user._id);
   const loggedInUser = await User.findById(user._id).select("-password -refreshToken");
-  const options = { httpOnly: true, secure: true };
+  const options = {
+  httpOnly: true,
+  secure: true,      // required for HTTPS (your Render backend is HTTPS)
+  sameSite: "none",  // required for cross-origin (Vercel <-> Render)
+};
+
   res
     .cookie("accessToken", accessToken, options)
     .cookie("refreshToken", refreshToken, options)
@@ -141,7 +146,12 @@ const loginUser = asyncHandler(async (req, res) => {
   const { accessToken, refreshToken } = await generateAccessAndRefreshToken(user._id);
   const loggedInUser = await User.findById(user._id).select("-password -refreshToken");
 
-  const options = { httpOnly: true, secure: true };
+  const options = {
+  httpOnly: true,
+  secure: true,      // required for HTTPS (your Render backend is HTTPS)
+  sameSite: "none",  // required for cross-origin (Vercel <-> Render)
+};
+
   return res
     .status(200)
     .cookie("accessToken", accessToken, options)
@@ -154,7 +164,12 @@ const loginUser = asyncHandler(async (req, res) => {
 // LOGOUT USER
 const logoutUser = asyncHandler(async (req, res) => {
   await User.findByIdAndUpdate(req.user._id, { $unset: { refreshToken: 1 } }, { new: true });
-  const options = { httpOnly: true, secure: true };
+  const options = {
+  httpOnly: true,
+  secure: true,      // required for HTTPS (your Render backend is HTTPS)
+  sameSite: "none",  // required for cross-origin (Vercel <-> Render)
+};
+
   return res.status(200).clearCookie("accessToken", options).clearCookie("refreshToken", options)
     .json(new ApiResponse(200, {}, "User logged out successfully"));
 });
@@ -175,7 +190,12 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
       throw new ApiError(401, "Refresh token is expired or used");
     }
 
-    const options = { httpOnly: true, secure: true };
+    const options = {
+  httpOnly: true,
+  secure: true,      // required for HTTPS (your Render backend is HTTPS)
+  sameSite: "none",  // required for cross-origin (Vercel <-> Render)
+};
+
     const { accessToken, refreshToken: newRefreshToken } = await generateAccessAndRefreshToken(user._id);
 
     return res.status(200)
