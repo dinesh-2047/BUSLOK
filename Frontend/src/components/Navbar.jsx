@@ -409,7 +409,7 @@ const Navbar = () => {
                       whileTap="tap"
                     >
                       <Zap className="w-5 h-5" />
-                      <span>Track Now</span>
+                      <span>Login</span>
                     </motion.button>
                   </Link>
                 )}
