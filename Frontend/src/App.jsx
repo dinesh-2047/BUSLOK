@@ -10,6 +10,7 @@ import LostAndFound from './pages/LostAndFound';
 import RegisterComplaint from './pages/RegisterComplaint';
 import Bustrack from './pages/Bustrack';
 import RoadAlerts from './pages/RoadAlerts';
+import Complaints from './pages/Complaints'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 function App() {
@@ -26,6 +27,7 @@ function App() {
         <Route path="/register-complaint" element={<RegisterComplaint />} />
         <Route path="/bus-track" element={<Bustrack />} />
         <Route path="/road-alerts" element={<RoadAlerts />} />
+        <Route path="/complaints" element={<Complaints />} />
         {/* Add more routes here, e.g. <Route path="/about" element={<About />} /> */}
       </Routes>
       <Footer />
