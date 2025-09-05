@@ -35,7 +35,7 @@ const RoadAlerts = () => {
       setIsLoading(true);
       setError('');
       try {
-        const response = await axios.get('http://localhost:5000/api/v1/road-alerts', {
+  const response = await axios.get(`${SERVER}/api/v1/road-alerts`, {
           withCredentials: true,
         });
         if (response.data.statusCode === 200) {

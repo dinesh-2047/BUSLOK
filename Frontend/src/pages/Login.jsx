@@ -20,7 +20,7 @@ const Login = () => {
     setIsLoading(true);
     setError('');
     try {
-      const response = await axios.post('http://localhost:5000/api/v1/users/login', formData, {
+  const response = await axios.post(`${SERVER}/api/v1/users/login`, formData, {
         withCredentials: true,
       });
       if (response.data.success) {

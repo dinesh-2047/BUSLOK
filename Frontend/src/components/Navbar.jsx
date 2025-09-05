@@ -1,3 +1,4 @@
+import { SERVER } from '../api/api';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -125,7 +126,7 @@ const Navbar = () => {
   // Check authentication status
   const checkAuth = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/v1/users/current-user', {
+  const response = await axios.get(`${SERVER}/api/v1/users/current-user`, {
         withCredentials: true,
       });
       console.log('Auth Check Response:', response.data);
@@ -141,12 +142,12 @@ const Navbar = () => {
       if (error.response?.status === 401) {
         try {
           const refreshResponse = await axios.post(
-            'http://localhost:5000/api/v1/users/refresh-token',
+            `${SERVER}/api/v1/users/refresh-token`,
             {},
             { withCredentials: true }
           );
           if (refreshResponse.data.statusCode === 200) {
-            const retryResponse = await axios.get('http://localhost:5000/api/v1/users/current-user', {
+            const retryResponse = await axios.get(`${SERVER}/api/v1/users/current-user`, {
               withCredentials: true,
             });
             if (retryResponse.data.statusCode === 200 && retryResponse.data.data) {
@@ -179,7 +180,7 @@ const Navbar = () => {
 
   const handleLogout = async () => {
     try {
-      await axios.post('http://localhost:5000/api/v1/users/logout', {}, { withCredentials: true });
+  await axios.post(`${SERVER}/api/v1/users/logout`, {}, { withCredentials: true });
       setIsLoggedIn(false);
       setUser(null);
       setIsProfileDropdownOpen(false);

@@ -39,7 +39,7 @@ const Signup = () => {
       if (formData[key]) data.append(key, formData[key]);
     });
     try {
-      const response = await axios.post('http://localhost:5000/api/v1/users/register', data, {
+  const response = await axios.post(`${SERVER}/api/v1/users/register`, data, {
         withCredentials: true,
         headers: { 'Content-Type': 'multipart/form-data' },
       });
@@ -58,7 +58,7 @@ const Signup = () => {
     setIsLoading(true);
     setError('');
     try {
-      const response = await axios.post('http://localhost:5000/api/v1/users/verify-otp', { email: formData.email, otp }, {
+  const response = await axios.post(`${SERVER}/api/v1/users/verify-otp`, { email: formData.email, otp }, {
         withCredentials: true,
       });
       if (response.data.success) {

@@ -185,7 +185,7 @@ const RegisterComplaintPage = () => {
       if (audioRecording) submitFormData.append('audioRecording', audioRecording, 'recording.webm');
 
       const response = await axios.post(
-        'http://localhost:5000/api/v1/complaints/register',
+  `${SERVER}/api/v1/complaints/register`,
         submitFormData,
         {
           withCredentials: true,

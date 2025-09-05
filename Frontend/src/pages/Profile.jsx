@@ -54,7 +54,7 @@ const Profile = () => {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const response = await axios.get('http://localhost:5000/api/v1/users/current-user', {
+  const response = await axios.get(`${SERVER}/api/v1/users/current-user`, {
           withCredentials: true,
         });
         if (response.data.statusCode === 200 && response.data.data) {
@@ -72,12 +72,12 @@ const Profile = () => {
         if (error.response?.status === 401) {
           try {
             const refreshResponse = await axios.post(
-              'http://localhost:5000/api/v1/users/refresh-token',
+              `${SERVER}/api/v1/users/refresh-token`,
               {},
               { withCredentials: true }
             );
             if (refreshResponse.data.statusCode === 200) {
-              const retryResponse = await axios.get('http://localhost:5000/api/v1/users/current-user', {
+              const retryResponse = await axios.get(`${SERVER}/api/v1/users/current-user`, {
                 withCredentials: true,
               });
               if (retryResponse.data.statusCode === 200 && retryResponse.data.data) {
@@ -135,7 +135,7 @@ const Profile = () => {
       // Update text fields
       if (isEditing) {
         const response = await axios.patch(
-          'http://localhost:5000/api/v1/users/update-account',
+          `${SERVER}/api/v1/users/update-account`,
           formData,
           { withCredentials: true }
         );
@@ -151,7 +151,7 @@ const Profile = () => {
         const formData = new FormData();
         formData.append('avatar', avatarFile);
         const response = await axios.patch(
-          'http://localhost:5000/api/v1/users/update-avatar',
+          `${SERVER}/api/v1/users/update-avatar`,
           formData,
           {
             withCredentials: true,
@@ -170,7 +170,7 @@ const Profile = () => {
         const formData = new FormData();
         formData.append('coverImage', coverImageFile);
         const response = await axios.patch(
-          'http://localhost:5000/api/v1/users/cover-image',
+          `${SERVER}/api/v1/users/cover-image`,
           formData,
           {
             withCredentials: true,
@@ -206,7 +206,7 @@ const Profile = () => {
 
     try {
       const response = await axios.post(
-        'http://localhost:5000/api/v1/users/change-password',
+  `${SERVER}/api/v1/users/change-password`,
         passwordData,
         { withCredentials: true }
       );
@@ -230,7 +230,7 @@ const Profile = () => {
 
     try {
       const response = await axios.post(
-        'http://localhost:5000/api/v1/users/logout',
+  `${SERVER}/api/v1/users/logout`,
         {},
         { withCredentials: true }
       );

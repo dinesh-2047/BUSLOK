@@ -1,1 +1,1 @@
-// TODO : create api for backend 
+export const SERVER = 'http://localhost:5000';
