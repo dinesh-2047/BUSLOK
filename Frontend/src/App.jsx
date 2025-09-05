@@ -12,6 +12,7 @@ import Bustrack from './pages/Bustrack';
 import RoadAlerts from './pages/RoadAlerts';
 import Complaints from './pages/Complaints'
 import About from './pages/About';
+import BusOnMap from './pages/BusOnMap';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 function App() {
@@ -30,6 +31,7 @@ function App() {
         <Route path="/bus-tracking" element={<Bustrack />} />
         <Route path="/road-alerts" element={<RoadAlerts />} />
         <Route path="/complaints" element={<Complaints />} />
+        <Route path="/bus-on-map" element={<BusOnMap />} />
         {/* Add more routes here, e.g. <Route path="/about" element={<About />} /> */}
       </Routes>
       <Footer />

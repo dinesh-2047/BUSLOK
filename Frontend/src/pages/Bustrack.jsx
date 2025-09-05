@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Search, MapPin, Clock, Bus, Users, AlertCircle, Loader2 } from 'lucide-react';
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 
 const BusTrack = () => {
   const [source, setSource] = useState('');
@@ -10,9 +11,8 @@ const BusTrack = () => {
   const [filteredBuses, setFilteredBuses] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  const [selectedBus, setSelectedBus] = useState(null);
+  const navigate = useNavigate();
 
-  // Animation variants
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: { 
@@ -64,8 +64,12 @@ const BusTrack = () => {
     setFilteredBuses(filtered);
   };
 
-  const handleBusClick = (bus) => {
-    setSelectedBus(bus);
+  const handleViewOnMap = (busId) => {
+    navigate(`/bus-on-map?busId=${busId}`);
+  };
+
+  const handleViewAllOnMap = () => {
+    navigate('/bus-on-map');
   };
 
   return (
@@ -120,6 +124,19 @@ const BusTrack = () => {
           {error && <p className="text-red-500 text-center mt-2">{error}</p>}
         </div>
 
+        {/* View All Buses on Map Button */}
+        <motion.div className="mb-6" variants={itemVariants}>
+          <motion.button
+            className="w-full md:w-auto bg-gradient-to-r from-red-500 to-orange-500 text-white py-2 px-6 rounded-lg flex items-center justify-center gap-2"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={handleViewAllOnMap}
+          >
+            <MapPin className="w-5 h-5" />
+            View All Buses on Map
+          </motion.button>
+        </motion.div>
+
         {/* Bus List */}
         {isLoading ? (
           <div className="flex justify-center items-center h-64">
@@ -142,7 +159,6 @@ const BusTrack = () => {
                 className="bg-white/40 backdrop-blur-xl rounded-2xl p-6 border border-red-100/20 cursor-pointer"
                 variants={itemVariants}
                 whileHover={{ scale: 1.02 }}
-                onClick={() => handleBusClick(bus)}
               >
                 <div className="flex items-center gap-2 mb-4">
                   <Bus className="w-6 h-6 text-red-500" />
@@ -168,23 +184,16 @@ const BusTrack = () => {
                     <span>Capacity: {bus.capacity}</span>
                   </div>
                 </div>
+                <motion.button
+                  className="mt-4 w-full bg-gradient-to-r from-red-500 to-orange-500 text-white py-2 rounded-lg"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => handleViewOnMap(bus.id)}
+                >
+                  View on Map
+                </motion.button>
               </motion.div>
             ))}
-          </motion.div>
-        )}
-
-        {/* Map Section (Placeholder) */}
-        {selectedBus && (
-          <motion.div 
-            className="mt-12 bg-white/40 backdrop-blur-xl rounded-2xl p-6 border border-red-100/20"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <h3 className="text-2xl font-bold text-red-600 mb-4">Bus Location: {selectedBus.busNumber}</h3>
-            <div className="h-96 bg-gray-200 rounded-lg flex items-center justify-center">
-              <p className="text-gray-500">Map Placeholder (Latitude: {selectedBus.latitude}, Longitude: {selectedBus.longitude})</p>
-            </div>
           </motion.div>
         )}
       </motion.div>
