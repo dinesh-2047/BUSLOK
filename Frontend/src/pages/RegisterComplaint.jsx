@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { AlertTriangle, User, FileText, Image, Mic, Bus, MapPin, Clock, Loader2, Play, Pause } from 'lucide-react';
 import axios from 'axios';
+import { SERVER } from '../api/api';
 
 const RegisterComplaintPage = () => {
   const [formData, setFormData] = useState({

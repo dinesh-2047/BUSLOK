@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Search, MapPin, Clock, Bus, Users, AlertCircle, Loader2 } from 'lucide-react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import { SERVER } from '../api/api';
 
 const BusTrack = () => {
   const [source, setSource] = useState('');

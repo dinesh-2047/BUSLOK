@@ -1,3 +1,4 @@
+import { SERVER } from '../api/api';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { User, Mail, Lock, Phone, Camera, AlertCircle } from 'lucide-react';

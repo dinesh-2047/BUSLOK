@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { User, Mail, Phone, Camera, Image, Lock, Save, Loader2, LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { SERVER } from '../api/api';
 
 const Profile = () => {
   const [user, setUser] = useState(null);

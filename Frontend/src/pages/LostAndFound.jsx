@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, FileText, Image, Mic, MapPin, Bus, Clock, User, Loader2 } from 'lucide-react';
 import axios from 'axios';
+import { SERVER } from '../api/api';
 
 const LostAndFound = () => {
   const [complaints, setComplaints] = useState([]);

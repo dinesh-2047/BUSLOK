@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, FileText, Image as ImageIcon, Mic, MapPin, Bus, Clock, User, Loader2, ThumbsUp, ThumbsDown, MessageCircle, Filter, Search } from 'lucide-react';
 import axios from 'axios';
+import { SERVER } from '../api/api';
 
 const Complaints = () => {
   const [timeFilter, setTimeFilter] = useState('All');

@@ -1,3 +1,4 @@
+import { SERVER } from '../api/api';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, Search, AlertTriangle, Image as ImageIcon, Clock, User, ThumbsUp, ThumbsDown, MessageCircle, Filter, Loader2 } from 'lucide-react';
