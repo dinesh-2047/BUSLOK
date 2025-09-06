@@ -1,10 +1,38 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { AlertTriangle, User, FileText, Image, Mic, Bus, MapPin, Clock, Loader2, Play, Pause } from 'lucide-react';
 import axios from 'axios';
 import { SERVER } from '../api/api';
 
 const RegisterComplaintPage = () => {
+  const navigate = useNavigate();
+  const { id } = useParams();
+  // If editing, fetch complaint data
+  useEffect(() => {
+    if (id) {
+      const fetchComplaint = async () => {
+        try {
+          const response = await axios.get(`${SERVER}/api/v1/complaints/${id}`, { withCredentials: true });
+          if (response.data.statusCode === 200 && response.data.data) {
+            setFormData({
+              type: response.data.data.type || 'lost-and-found',
+              fullName: response.data.data.fullName || '',
+              description: response.data.data.description || '',
+              busNumber: response.data.data.busNumber || '',
+              place: response.data.data.place || '',
+              busRoute: response.data.data.busRoute || '',
+              busTiming: response.data.data.busTiming || '',
+            });
+            // Optionally set itemPhoto/audioRecording preview if needed
+          }
+        } catch (err) {
+          setError('Failed to fetch complaint data.');
+        }
+      };
+      fetchComplaint();
+    }
+  }, [id]);
   const [formData, setFormData] = useState({
     type: 'lost-and-found',
     fullName: '',
@@ -166,7 +194,7 @@ const RegisterComplaintPage = () => {
     }
   };
 
-  // Submit form
+  // Submit form (create or update)
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -185,36 +213,38 @@ const RegisterComplaintPage = () => {
       if (itemPhoto) submitFormData.append('itemPhoto', itemPhoto);
       if (audioRecording) submitFormData.append('audioRecording', audioRecording, 'recording.webm');
 
-      const response = await axios.post(
-  `${SERVER}/api/v1/complaints/register`,
-        submitFormData,
-        {
-          withCredentials: true,
-          headers: { 'Content-Type': 'multipart/form-data' },
+      let response;
+      if (id) {
+        // Edit mode
+        response = await axios.put(
+          `${SERVER}/api/v1/complaints/update/${id}`,
+          submitFormData,
+          {
+            withCredentials: true,
+            headers: { 'Content-Type': 'multipart/form-data' },
+          }
+        );
+        if (response.data.statusCode === 200) {
+          setSuccess('Complaint updated successfully');
+          navigate('/complaints');
         }
-      );
-      if (response.data.statusCode === 200) {
-        setSuccess('Complaint registered successfully');
-        setFormData({
-          type: 'lost-and-found',
-          fullName: '',
-          description: '',
-          busNumber: '',
-          place: '',
-          busRoute: '',
-          busTiming: '',
-        });
-        setItemPhoto(null);
-        setAudioRecording(null);
-        setDuration(0);
-        if (audioRef.current) {
-          audioRef.current.pause();
-          audioRef.current.currentTime = 0;
+      } else {
+        // Create mode
+        response = await axios.post(
+          `${SERVER}/api/v1/complaints/create`,
+          submitFormData,
+          {
+            withCredentials: true,
+            headers: { 'Content-Type': 'multipart/form-data' },
+          }
+        );
+        if (response.data.statusCode === 201) {
+          setSuccess('Complaint registered successfully');
+          navigate('/complaints');
         }
       }
     } catch (err) {
-      console.error('Submit Complaint Error:', err.response?.data || err.message);
-      setError(err.response?.data?.message || 'Failed to register complaint. Please try again.');
+      setError(err.response?.data?.message || (id ? 'Failed to update complaint.' : 'Failed to register complaint. Please try again.'));
     } finally {
       setIsLoading(false);
     }
@@ -231,7 +261,7 @@ const RegisterComplaintPage = () => {
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-red-500 to-orange-500 bg-clip-text text-transparent">
-            Register Complaint
+            {id ? 'Edit Complaint' : 'Register Complaint'}
           </h1>
         </div>
 
@@ -253,13 +283,54 @@ const RegisterComplaintPage = () => {
               value={formData.type}
               onChange={handleInputChange}
               className="w-full p-3 rounded-lg bg-white/80 border border-red-300 focus:outline-none focus:border-red-400 text-sm sm:text-base"
+              required
             >
-              {complaintTypes.map((type) => (
-                <option key={type.value} value={type.value}>
-                  {type.label}
-                </option>
+              {complaintTypes.map(option => (
+                <option key={option.value} value={option.value}>{option.label}</option>
               ))}
             </select>
+          </div>
+
+          {/* Audio Recording (Optional) */}
+          <div>
+            <label className="flex items-center justify-center sm:justify-start gap-3 text-gray-600 mb-2">
+              <Mic className="w-5 h-5" />
+              <span className="text-sm sm:text-base">Audio Recording (Optional)</span>
+            </label>
+            <div className="space-y-4">
+              {!audioRecording ? (
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <button
+                    type="button"
+                    onClick={isRecording ? handleStopRecording : handleStartRecording}
+                    className={`py-2 px-4 rounded-full ${isRecording ? 'bg-red-500' : 'bg-red-600'} text-white font-medium text-sm sm:text-base`}
+                  >
+                    {isRecording ? 'Stop Recording' : 'Start Recording'}
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-col sm:flex-row gap-4 items-center">
+                  <button
+                    type="button"
+                    onClick={togglePlayPause}
+                    className="py-2 px-4 bg-orange-500 text-white rounded-full text-sm sm:text-base"
+                    disabled={!audioRecording || duration === 0}
+                  >
+                    {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+                  </button>
+                  <span className="text-gray-700 text-sm sm:text-base">
+                    {isFinite(duration) ? duration : 0} sec {isPlaying && '(Playing)'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleResetRecording}
+                    className="py-2 px-4 bg-red-500 text-white rounded-full text-sm sm:text-base"
+                  >
+                    Re-record
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Full Name */}
@@ -307,48 +378,7 @@ const RegisterComplaintPage = () => {
             />
           </div>
 
-          {/* Audio Recording */}
-          <div>
-            <label className="flex items-center justify-center sm:justify-start gap-3 text-gray-600 mb-2">
-              <Mic className="w-5 h-5" />
-              <span className="text-sm sm:text-base">Audio Recording (Optional)</span>
-            </label>
-            <div className="space-y-4">
-              {!audioRecording ? (
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <button
-                    type="button"
-                    onClick={isRecording ? handleStopRecording : handleStartRecording}
-                    className={`py-2 px-4 rounded-full ${isRecording ? 'bg-red-500' : 'bg-red-600'} text-white font-medium text-sm sm:text-base`}
-                  >
-                    {isRecording ? 'Stop Recording' : 'Start Recording'}
-                  </button>
-                </div>
-              ) : (
-                <div className="flex flex-col sm:flex-row items-center gap-4">
-                  <audio ref={audioRef} style={{ display: 'none' }} />
-                  <button
-                    type="button"
-                    onClick={togglePlayPause}
-                    className="py-2 px-4 bg-orange-500 text-white rounded-full text-sm sm:text-base"
-                    disabled={!audioRecording || duration === 0}
-                  >
-                    {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
-                  </button>
-                  <span className="text-gray-700 text-sm sm:text-base">
-                    {isFinite(duration) ? duration : 0} sec {isPlaying && '(Playing)'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleResetRecording}
-                    className="py-2 px-4 bg-red-500 text-white rounded-full text-sm sm:text-base"
-                  >
-                    Re-record
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
+          {/* Removed duplicate Audio Recording section */}
 
           {/* Bus Number (Optional) */}
           <div>

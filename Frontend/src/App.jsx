@@ -31,8 +31,9 @@ function App() {
         <Route path="/bus-tracking" element={<Bustrack />} />
         <Route path="/road-alerts" element={<RoadAlerts />} />
         <Route path="/complaints" element={<Complaints />} />
-        <Route path="/bus-on-map" element={<BusOnMap />} />
-        {/* Add more routes here, e.g. <Route path="/about" element={<About />} /> */}
+  <Route path="/bus-on-map" element={<BusOnMap />} />
+  <Route path="/complaints/edit/:id" element={<RegisterComplaint />} />
+  {/* Add more routes here, e.g. <Route path="/about" element={<About />} /> */}
       </Routes>
       <Footer />
     </Router>
