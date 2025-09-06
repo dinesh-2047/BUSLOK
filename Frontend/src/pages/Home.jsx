@@ -293,45 +293,49 @@ const Home = () => {
               className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4 mb-6 sm:mb-10 md:gap-6 md:mb-16 lg:mb-20"
               variants={slideUpVariants}
             >
-              <motion.button 
-                className="group relative bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold py-2 px-5 rounded-lg text-sm sm:py-3 sm:px-6 sm:rounded-xl sm:text-base md:py-5 md:px-10 md:rounded-2xl md:text-xl"
-                variants={pulseGlowVariants}
-                initial="initial"
-                animate="animate"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <span className="relative z-10 flex items-center gap-2 md:gap-3">
-                  <Rocket className="w-4 h-4 md:w-5 md:h-5" />
-                  Start Tracking
-                  <motion.div
-                    whileHover={{ x: 4 }}
-                    transition={{ type: "spring", stiffness: 400 }}
-                  >
-                    <ArrowRight className="w-4 h-4 md:w-5 md:h-5" />
-                  </motion.div>
-                </span>
-              </motion.button>
-              <motion.button 
-                className="group bg-transparent border-2 border-red-500/50 text-red-600 hover:text-black font-bold py-2 px-5 rounded-lg text-sm backdrop-blur-sm sm:py-3 sm:px-6 sm:rounded-xl sm:text-base md:py-5 md:px-10 md:rounded-2xl md:text-xl"
-                whileHover={{ 
-                  scale: 1.05, 
-                  backgroundColor: "rgba(239, 68, 68, 0.1)",
-                  borderColor: "rgba(239, 68, 68, 0.8)"
-                }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <span className="flex items-center gap-2 md:gap-3">
-                  <MapPin className="w-4 h-4 md:w-5 md:h-5" />
-                  View Live Map
-                  <motion.div
-                    whileHover={{ rotate: 90 }}
-                    transition={{ type: "spring", stiffness: 400 }}
-                  >
-                    <Download className="w-4 h-4 md:w-5 md:h-5" />
-                  </motion.div>
-                </span>
-              </motion.button>
+              <Link to="/bus-tracking">
+                <motion.button 
+                  className="group relative bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold py-2 px-5 rounded-lg text-sm sm:py-3 sm:px-6 sm:rounded-xl sm:text-base md:py-5 md:px-10 md:rounded-2xl md:text-xl"
+                  variants={pulseGlowVariants}
+                  initial="initial"
+                  animate="animate"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <span className="relative z-10 flex items-center gap-2 md:gap-3">
+                    <Rocket className="w-4 h-4 md:w-5 md:h-5" />
+                    Start Tracking
+                    <motion.div
+                      whileHover={{ x: 4 }}
+                      transition={{ type: "spring", stiffness: 400 }}
+                    >
+                      <ArrowRight className="w-4 h-4 md:w-5 md:h-5" />
+                    </motion.div>
+                  </span>
+                </motion.button>
+              </Link>
+              <Link to="/bus-on-map">
+                <motion.button 
+                  className="group bg-transparent border-2 border-red-500/50 text-red-600 hover:text-black font-bold py-2 px-5 rounded-lg text-sm backdrop-blur-sm sm:py-3 sm:px-6 sm:rounded-xl sm:text-base md:py-5 md:px-10 md:rounded-2xl md:text-xl"
+                  whileHover={{ 
+                    scale: 1.05, 
+                    backgroundColor: "rgba(239, 68, 68, 0.1)",
+                    borderColor: "rgba(239, 68, 68, 0.8)"
+                  }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <span className="flex items-center gap-2 md:gap-3">
+                    <MapPin className="w-4 h-4 md:w-5 md:h-5" />
+                    View Live Map
+                    <motion.div
+                      whileHover={{ rotate: 90 }}
+                      transition={{ type: "spring", stiffness: 400 }}
+                    >
+                      <Download className="w-4 h-4 md:w-5 md:h-5" />
+                    </motion.div>
+                  </span>
+                </motion.button>
+              </Link>
             </motion.div>
           </motion.div>
           {/* Right column: bus image for desktop only */}
