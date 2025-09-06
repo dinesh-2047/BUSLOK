@@ -1,0 +1,4 @@
+/* Global cursor pointer for all buttons and links */
+button, [type="button"], [type="submit"], a, .btn, .icon-btn {
+  cursor: pointer !important;
+}
