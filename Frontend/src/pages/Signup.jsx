@@ -1,4 +1,5 @@
 import { SERVER } from '../api/api';
+import { toast } from 'react-toastify';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { User, Mail, Lock, Phone, Camera, AlertCircle } from 'lucide-react';
@@ -40,15 +41,18 @@ const Signup = () => {
       if (formData[key]) data.append(key, formData[key]);
     });
     try {
-  const response = await axios.post(`${SERVER}/api/v1/users/register`, data, {
+      const response = await axios.post(`${SERVER}/api/v1/users/register`, data, {
         withCredentials: true,
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       if (response.data.success) {
+        toast.success('Registration successful! Please verify OTP.');
         setStep(2);
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed. Please try again.');
+      const msg = err.response?.data?.message || 'Registration failed. Please try again.';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setIsLoading(false);
     }
@@ -59,14 +63,17 @@ const Signup = () => {
     setIsLoading(true);
     setError('');
     try {
-  const response = await axios.post(`${SERVER}/api/v1/users/verify-otp`, { email: formData.email, otp }, {
+      const response = await axios.post(`${SERVER}/api/v1/users/verify-otp`, { email: formData.email, otp }, {
         withCredentials: true,
       });
       if (response.data.success) {
+        toast.success('Signup complete!');
         navigate('/dashboard');
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Invalid or expired OTP.');
+      const msg = err.response?.data?.message || 'Invalid or expired OTP.';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setIsLoading(false);
     }

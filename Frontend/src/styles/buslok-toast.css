@@ -1,0 +1,48 @@
+/* BusLok Toast Customization */
+.toast-buslok {
+  background: linear-gradient(90deg, #ef4444 0%, #f59e42 100%);
+  color: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(239,68,68,0.10);
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  font-size: 0.95rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid #f59e42;
+  min-height: 36px;
+  max-width: 90vw;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  word-break: break-word;
+}
+.toast-buslok .Toastify__close-button {
+  color: #fff;
+  opacity: 0.8;
+}
+.toast-buslok .Toastify__progress-bar {
+  background: #fff;
+  opacity: 0.7;
+}
+/* Move toast slightly downward and make container responsive */
+.Toastify__toast-container--top-right {
+  top: 4.5rem !important;
+  right: 1.5rem !important;
+  width: 340px;
+  max-width: 90vw;
+}
+
+@media (max-width: 600px) {
+  .Toastify__toast-container--top-right {
+    top: 1.2rem !important;
+    right: 0.5rem !important;
+    width: 98vw;
+    max-width: 98vw;
+    left: unset !important;
+  }
+  .toast-buslok {
+    font-size: 0.89rem;
+    padding: 0.5rem 0.7rem;
+    min-height: 30px;
+    border-radius: 8px;
+  }
+}

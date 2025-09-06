@@ -1,4 +1,5 @@
 import { SERVER } from '../api/api';
+import { toast } from 'react-toastify';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Lock, Mail, User, AlertCircle } from 'lucide-react';
@@ -21,14 +22,17 @@ const Login = () => {
     setIsLoading(true);
     setError('');
     try {
-  const response = await axios.post(`${SERVER}/api/v1/users/login`, formData, {
+      const response = await axios.post(`${SERVER}/api/v1/users/login`, formData, {
         withCredentials: true,
       });
       if (response.data.success) {
+        toast.success('Login successful!');
         navigate('/');
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed. Please try again.');
+      const msg = err.response?.data?.message || 'Login failed. Please try again.';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setIsLoading(false);
     }

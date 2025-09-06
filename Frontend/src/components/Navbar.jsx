@@ -15,6 +15,7 @@ import {
   LogOut
 } from 'lucide-react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import axios from 'axios';
 import BusLokLogo from '/buslok-logo.png'; // Added BusLok logo
 
@@ -180,13 +181,14 @@ const Navbar = () => {
 
   const handleLogout = async () => {
     try {
-  await axios.post(`${SERVER}/api/v1/users/logout`, {}, { withCredentials: true });
+      await axios.post(`${SERVER}/api/v1/users/logout`, {}, { withCredentials: true });
       setIsLoggedIn(false);
       setUser(null);
       setIsProfileDropdownOpen(false);
-      navigate('/');
-      console.log('Logged out successfully');
+      toast.success('Logged out successfully!');
+      navigate('/login');
     } catch (error) {
+      toast.error('Logout failed. Please try again.');
       console.error('Logout failed:', error.response?.data || error.message);
     }
   };

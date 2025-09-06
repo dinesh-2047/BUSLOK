@@ -14,6 +14,9 @@ import Complaints from './pages/Complaints'
 import About from './pages/About';
 import BusOnMap from './pages/BusOnMap';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import './styles/buslok-toast.css';
 
 function App() {
   return (
@@ -31,11 +34,23 @@ function App() {
         <Route path="/bus-tracking" element={<Bustrack />} />
         <Route path="/road-alerts" element={<RoadAlerts />} />
         <Route path="/complaints" element={<Complaints />} />
-  <Route path="/bus-on-map" element={<BusOnMap />} />
-  <Route path="/complaints/edit/:id" element={<RegisterComplaint />} />
-  {/* Add more routes here, e.g. <Route path="/about" element={<About />} /> */}
+        <Route path="/bus-on-map" element={<BusOnMap />} />
+        <Route path="/complaints/edit/:id" element={<RegisterComplaint />} />
+        {/* Add more routes here, e.g. <Route path="/about" element={<About />} /> */}
       </Routes>
       <Footer />
+      <ToastContainer
+        position="top-right"
+        autoClose={2000}
+        hideProgressBar={false}
+        newestOnTop
+        closeOnClick
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        className="toast-buslok"
+        toastClassName="toast-buslok"
+      />
     </Router>
   );
 }

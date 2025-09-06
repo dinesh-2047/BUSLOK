@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom';
 import { AlertTriangle, FileText, Image as ImageIcon, Mic, MapPin, Bus, Clock, User, Loader2, ThumbsUp, ThumbsDown, MessageCircle, Filter, Search, Edit, Trash2 } from 'lucide-react';
 import axios from 'axios';
 import { SERVER } from '../api/api';
+import { toast } from 'react-toastify';
 
 const Complaints = () => {
   const navigate = useNavigate();
@@ -36,8 +37,10 @@ const Complaints = () => {
       await axios.delete(`${SERVER}/api/v1/complaints/delete/${complaintIdToDelete}`, { withCredentials: true });
       setComplaints((prev) => prev.filter((c) => c._id !== complaintIdToDelete));
       setFilteredComplaints((prev) => prev.filter((c) => c._id !== complaintIdToDelete));
+      toast.success('Complaint deleted successfully!');
     } catch (err) {
       setError('Failed to delete complaint.');
+      toast.error('Failed to delete complaint.');
     } finally {
       closeDeleteModal();
     }

@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { AlertTriangle, User, FileText, Image, Mic, Bus, MapPin, Clock, Loader2, Play, Pause } from 'lucide-react';
 import axios from 'axios';
 import { SERVER } from '../api/api';
+import { toast } from 'react-toastify';
 
 const RegisterComplaintPage = () => {
   const navigate = useNavigate();
@@ -226,7 +227,8 @@ const RegisterComplaintPage = () => {
         );
         if (response.data.statusCode === 200) {
           setSuccess('Complaint updated successfully');
-          navigate('/complaints');
+          toast.success('Complaint updated successfully!');
+          setTimeout(() => navigate('/complaints'), 1200);
         }
       } else {
         // Create mode
@@ -240,11 +242,14 @@ const RegisterComplaintPage = () => {
         );
         if (response.data.statusCode === 201) {
           setSuccess('Complaint registered successfully');
-          navigate('/complaints');
+          toast.success('Complaint registered successfully!');
+          setTimeout(() => navigate('/complaints'), 1200);
         }
       }
     } catch (err) {
-      setError(err.response?.data?.message || (id ? 'Failed to update complaint.' : 'Failed to register complaint. Please try again.'));
+      const msg = err.response?.data?.message || (id ? 'Failed to update complaint.' : 'Failed to register complaint. Please try again.');
+      setError(msg);
+      toast.error(msg);
     } finally {
       setIsLoading(false);
     }
