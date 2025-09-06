@@ -12,12 +12,16 @@ const createComplaint = asyncHandler(async (req, res) => {
   // Upload audio if present
   if (req.files?.audioRecording?.length > 0) {
     const audioUpload = await uploadOnCloudinary(req.files.audioRecording[0].path);
-    audioUrl = audioUpload?.url || null;
+    if (audioUpload?.url) {
+      audioUrl = audioUpload.url.replace(/^http:\/\//, 'https://');
+    }
   }
   // Upload item photo if present
   if (req.files?.itemPhoto?.length > 0) {
     const photoUpload = await uploadOnCloudinary(req.files.itemPhoto[0].path);
-    itemPhotoUrl = photoUpload?.url || null;
+    if (photoUpload?.url) {
+      itemPhotoUrl = photoUpload.url.replace(/^http:\/\//, 'https://');
+    }
   }
 
   // Merge URLs into request body
@@ -36,12 +40,16 @@ const updateComplaint = asyncHandler(async (req, res) => {
   // Upload audio if present
   if (req.files?.audioRecording?.length > 0) {
     const audioUpload = await uploadOnCloudinary(req.files.audioRecording[0].path);
-    audioUrl = audioUpload?.url || null;
+    if (audioUpload?.url) {
+      audioUrl = audioUpload.url.replace(/^http:\/\//, 'https://');
+    }
   }
   // Upload item photo if present
   if (req.files?.itemPhoto?.length > 0) {
     const photoUpload = await uploadOnCloudinary(req.files.itemPhoto[0].path);
-    itemPhotoUrl = photoUpload?.url || null;
+    if (photoUpload?.url) {
+      itemPhotoUrl = photoUpload.url.replace(/^http:\/\//, 'https://');
+    }
   }
 
   // Build update object
