@@ -101,6 +101,7 @@ const Signup = () => {
                 <input
                   type="text"
                   name="fullName"
+                  autoComplete="name"
                   value={formData.fullName}
                   onChange={handleChange}
                   placeholder="Enter your full name"
@@ -118,6 +119,7 @@ const Signup = () => {
                 <input
                   type="email"
                   name="email"
+                  autoComplete="email"
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="Enter your email"
@@ -135,6 +137,7 @@ const Signup = () => {
                 <input
                   type="text"
                   name="username"
+                  autoComplete="username"
                   value={formData.username}
                   onChange={handleChange}
                   placeholder="Enter your username"
@@ -152,6 +155,7 @@ const Signup = () => {
                 <input
                   type="password"
                   name="password"
+                  autoComplete="new-password"
                   value={formData.password}
                   onChange={handleChange}
                   placeholder="Enter your password"
@@ -169,6 +173,7 @@ const Signup = () => {
                 <input
                   type="text"
                   name="contactNumber"
+                  autoComplete="tel"
                   value={formData.contactNumber}
                   onChange={handleChange}
                   placeholder="Enter your contact number"

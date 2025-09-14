@@ -56,14 +56,14 @@ const registerUser = asyncHandler(async (req, res) => {
   let avatarUrl = null;
   if (req.files?.avatar?.length > 0) {
     const avatarUpload = await uploadOnCloudinary(req.files.avatar[0].path);
-    avatarUrl = avatarUpload?.url || null;
+    avatarUrl = avatarUpload?.secure_url || null;
   }
 
   // Upload cover image if provided
   let coverImageUrl = null;
   if (req.files?.coverImage?.length > 0) {
     const coverUpload = await uploadOnCloudinary(req.files.coverImage[0].path);
-    coverImageUrl = coverUpload?.url || null;
+    coverImageUrl = coverUpload?.secure_url || null;
   }
 
   // Generate numeric OTP and expiry

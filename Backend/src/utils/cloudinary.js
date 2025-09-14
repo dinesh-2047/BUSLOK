@@ -17,14 +17,15 @@ const uploadOnCloudinary = async (localFilePath) => {
             if(!localFilePath) return null ;
 
             //upload file on cloudinary 
-        const response =    await cloudinary.uploader.upload(localFilePath,  {
-                resource_type:"auto"
+        const response = await cloudinary.uploader.upload(localFilePath,  {
+                resource_type:"auto",
+                secure: true
             });
             // file has been uploaded successfully 
             // console.log("File is uploaded on cloudinary ", response.url);
             fs.unlinkSync(localFilePath);
 
-            return response;
+          return { secure_url: response.secure_url || (response.url ? response.url.replace(/^http:\/\//,'https://') : ''), public_id: response.public_id };
        }
        catch(error){
              fs.unlinkSync(localFilePath) // remove the locally saved temporary file as the upload operation got failed ;

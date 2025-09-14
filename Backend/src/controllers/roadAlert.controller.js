@@ -11,7 +11,7 @@ export const createRoadAlert = asyncHandler(async (req, res) => {
   let imageUrl = null;
   if (req.file?.path) {
     const uploaded = await uploadOnCloudinary(req.file.path);
-    if (uploaded?.url) imageUrl = uploaded.url.replace(/^http:\/\//, 'https://');
+    if (uploaded?.secure_url) imageUrl = uploaded.secure_url;
   }
 
   const { reason, description, location, severity = 'low', from, to, lng, lat } = req.body;
@@ -111,7 +111,7 @@ export const updateRoadAlert = asyncHandler(async (req, res) => {
 
   if (req.file?.path) {
     const uploaded = await uploadOnCloudinary(req.file.path);
-    if (uploaded?.url) req.body.image = uploaded.url.replace(/^http:\/\//, 'https://');
+    if (uploaded?.secure_url) req.body.image = uploaded.secure_url;
   }
 
   // If authority updates, can mark verified
