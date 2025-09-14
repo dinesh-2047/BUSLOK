@@ -72,6 +72,15 @@ const userSchema = new Schema({
       type: String,
       enum: ['user', 'admin', 'moderator', 'conductor', 'driver'],  // role based access
       default: 'user'
+   },
+
+   // Secondary approval for privileged operational roles (driver/conductor)
+   roleApproved: {
+      type: Boolean,
+      default: function() {
+         // auto true for basic roles; require admin approval for operational roles
+         return !['driver', 'conductor'].includes(this.role);
+      }
    }
 
 }, { timestamps: true });

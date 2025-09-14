@@ -4,7 +4,8 @@ import {
   getAllRoutes,
   updateRoute,
   deleteRoute,
-  getRouteById
+  getRouteById,
+  getRoutePolyline
 } from "../controllers/route.controller.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 
@@ -12,10 +13,12 @@ const router = Router();
 
 router.use(verifyJWT)
 
-router.post("/create", createRoute); // Add Route
-router.post("/:id", getRouteById); 
-router.get("/", getAllRoutes); // Get Routes
-router.put("/update/:id", updateRoute); // Update Route
-router.delete("/delete/:id", deleteRoute); // Delete Route
+
+router.post("/", createRoute); // POST /api/routes
+router.get("/", getAllRoutes); // GET /api/routes
+router.get("/:id", getRouteById); // GET /api/routes/:id
+router.get("/:id/polyline", getRoutePolyline); // GET /api/routes/:id/polyline
+router.put("/:id", updateRoute); // PUT /api/routes/:id
+router.delete("/:id", deleteRoute); // DELETE /api/routes/:id
 
 export default router;

@@ -36,8 +36,10 @@ const BusTrack = () => {
           withCredentials: true,
         });
         if (response.data.statusCode === 200) {
-          setBuses(response.data.data || []);
-          setFilteredBuses(response.data.data || []);
+          const all = response.data.data || [];
+          const active = all.filter(b => b.rideActive); // only show active rides
+          setBuses(active);
+          setFilteredBuses(active);
         } else {
           setError('Failed to fetch buses');
         }
@@ -59,8 +61,8 @@ const BusTrack = () => {
     }
     setError('');
     const filtered = buses.filter(bus => 
-      bus.route.toLowerCase().includes(source.toLowerCase()) && 
-      bus.route.toLowerCase().includes(destination.toLowerCase())
+      bus.route?.toLowerCase().includes(source.toLowerCase()) && 
+      bus.route?.toLowerCase().includes(destination.toLowerCase())
     );
     setFilteredBuses(filtered);
   };
@@ -174,11 +176,20 @@ const BusTrack = () => {
                     <Clock className="w-5 h-5" />
                     <span>Timing: {bus.timing}</span>
                   </div>
-                  {bus.delay && (
-                    <div className="flex items-center gap-2 text-yellow-600">
-                      <AlertCircle className="w-5 h-5" />
-                      <span>Delay: {bus.delay} min</span>
-                    </div>
+                  {bus.delay !== undefined && bus.delay !== null && (
+                    (() => {
+                      const d = Number(bus.delay) || 0;
+                      const isOnTime = d === 0;
+                      const isLate = d > 0;
+                      const color = isOnTime ? 'text-green-600' : (isLate ? 'text-red-600' : 'text-yellow-600');
+                      const label = isOnTime ? 'On Time' : (isLate ? `+${d} min` : `${d} min`);
+                      return (
+                        <div className={`flex items-center gap-2 ${color}`}>
+                          <AlertCircle className="w-5 h-5" />
+                          <span>Delay: {label}</span>
+                        </div>
+                      );
+                    })()
                   )}
                   <div className="flex items-center gap-2">
                     <Users className="w-5 h-5" />
@@ -189,7 +200,7 @@ const BusTrack = () => {
                   className="mt-4 w-full bg-gradient-to-r from-red-500 to-orange-500 text-white py-2 rounded-lg"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  onClick={() => handleViewOnMap(bus.id)}
+                  onClick={() => handleViewOnMap(bus._id || bus.id)}
                 >
                   View on Map
                 </motion.button>

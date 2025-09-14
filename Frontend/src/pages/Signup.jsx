@@ -68,7 +68,7 @@ const Signup = () => {
       });
       if (response.data.success) {
         toast.success('Signup complete!');
-        navigate('/dashboard');
+        navigate('/');
       }
     } catch (err) {
       const msg = err.response?.data?.message || 'Invalid or expired OTP.';

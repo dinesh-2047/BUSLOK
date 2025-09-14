@@ -28,3 +28,13 @@ export const verifyJWT = asyncHandler(async(req, res, next) => {
     
 })
 
+export const requireAdmin = (...roles) => {
+  const allowed = roles.length ? roles : ['admin'];
+  return asyncHandler(async (req, res, next) => {
+    if (!req.user || !allowed.includes(req.user.role)) {
+      throw new ApiError(403, 'Forbidden: insufficient role');
+    }
+    next();
+  });
+};
+

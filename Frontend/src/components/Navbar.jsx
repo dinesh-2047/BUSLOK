@@ -31,6 +31,7 @@ const Navbar = () => {
     { name: 'Bus Tracking', path: '/bus-tracking', icon: Bus },
     { name: 'Complaints', path: '/complaints', icon: AlertTriangle },
     { name: 'Road Alerts', path: '/road-alerts', icon: MapPin },
+    { name: 'Leaderboard', path: '/leaderboard', icon: Mountain },
     { name: 'About', path: '/about', icon: Info },
   ];
 
@@ -130,7 +131,7 @@ const Navbar = () => {
   const response = await axios.get(`${SERVER}/api/v1/users/current-user`, {
         withCredentials: true,
       });
-      console.log('Auth Check Response:', response.data);
+  // console.log('Auth Check Response:', response.data);
       if (response.data.statusCode === 200 && response.data.data) {
         setIsLoggedIn(true);
         setUser(response.data.data); // Store user data for avatar
@@ -139,7 +140,7 @@ const Navbar = () => {
         setUser(null);
       }
     } catch (error) {
-      console.error('Auth Check Error:', error.response?.status, error.response?.data || error.message);
+  // console.error('Auth Check Error:', error.response?.status, error.response?.data || error.message);
       if (error.response?.status === 401) {
         try {
           const refreshResponse = await axios.post(
@@ -163,7 +164,7 @@ const Navbar = () => {
             setUser(null);
           }
         } catch (refreshError) {
-          console.error('Token Refresh Error:', refreshError.response?.data || refreshError.message);
+          // console.error('Token Refresh Error:', refreshError.response?.data || refreshError.message);
           setIsLoggedIn(false);
           setUser(null);
         }
@@ -189,7 +190,7 @@ const Navbar = () => {
       navigate('/login');
     } catch (error) {
       toast.error('Logout failed. Please try again.');
-      console.error('Logout failed:', error.response?.data || error.message);
+  // console.error('Logout failed:', error.response?.data || error.message);
     }
   };
 
@@ -283,6 +284,47 @@ const Navbar = () => {
                         animate="visible"
                         exit="exit"
                       >
+                        {/* Dashboard link based on user role */}
+                        {user?.role === 'admin' && (
+                          <Link
+                            to="/dashboard/authority"
+                            className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:bg-red-100/50 hover:text-red-600 transition-colors"
+                            onClick={() => setIsProfileDropdownOpen(false)}
+                          >
+                            <Info className="w-5 h-5" />
+                            Dashboard
+                          </Link>
+                        )}
+                        {user?.role === 'conductor' && (
+                          <Link
+                            to="/dashboard/conductor"
+                            className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:bg-red-100/50 hover:text-red-600 transition-colors"
+                            onClick={() => setIsProfileDropdownOpen(false)}
+                          >
+                            <Mountain className="w-5 h-5" />
+                            Dashboard
+                          </Link>
+                        )}
+                        {user?.role === 'driver' && (
+                          <Link
+                            to="/dashboard/driver"
+                            className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:bg-red-100/50 hover:text-red-600 transition-colors"
+                            onClick={() => setIsProfileDropdownOpen(false)}
+                          >
+                            <Bus className="w-5 h-5" />
+                            Dashboard
+                          </Link>
+                        )}
+                        {(!user?.role || user?.role === 'user') && (
+                          <Link
+                            to="/dashboard/user"
+                            className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:bg-red-100/50 hover:text-red-600 transition-colors"
+                            onClick={() => setIsProfileDropdownOpen(false)}
+                          >
+                            <UserCircle className="w-5 h-5" />
+                            Dashboard
+                          </Link>
+                        )}
                         <Link
                           to="/profile"
                           className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:bg-red-100/50 hover:text-red-600 transition-colors"
@@ -339,7 +381,29 @@ const Navbar = () => {
             initial="closed"
             animate={isOpen ? "open" : "closed"}
           >
-            <motion.div className="mt-4 space-y-2 backdrop-blur-xl bg-white/80 rounded-2xl p-6 border border-red-100/50">
+            <motion.div className="mt-4 space-y-1.5 backdrop-blur-xl bg-white/80 rounded-2xl p-4 border border-red-100/50 max-h-[75vh] overflow-y-auto">
+              {isLoggedIn && user && (
+                <div className="flex items-center gap-3 mb-1.5 px-2 py-2 rounded-lg bg-gradient-to-r from-red-50 to-orange-50 border border-red-100">
+                  <Link to="/profile" onClick={()=> setIsOpen(false)} className="flex items-center gap-3 flex-1 min-w-0">
+                    {user.avatar ? (
+                      <img src={user.avatar} alt="avatar" className="w-10 h-10 rounded-full object-cover border border-red-200" />
+                    ) : (
+                      <UserCircle className="w-10 h-10 text-red-500" />
+                    )}
+                    <div className="min-w-0 text-left">
+                      <p className="text-sm font-semibold text-gray-800 truncate">{user.fullName || user.username}</p>
+                      <p className="text-[11px] uppercase tracking-wide font-medium text-red-600">{user.role || 'User'}</p>
+                    </div>
+                  </Link>
+                  <button
+                    onClick={()=> { handleLogout(); setIsOpen(false); }}
+                    className="shrink-0 p-2 rounded-md text-red-600 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-300"
+                    title="Logout"
+                  >
+                    <LogOut className="w-5 h-5" />
+                  </button>
+                </div>
+              )}
               {navItems.map((item, index) => {
                 const IconComponent = item.icon;
                 return (
@@ -352,7 +416,7 @@ const Navbar = () => {
                   >
                     <Link
                       to={item.path}
-                      className="flex items-center space-x-3 text-gray-600 hover:text-red-600 transition-colors duration-300 py-3 px-4 rounded-lg hover:bg-red-100/50 group w-full text-left"
+                      className="flex items-center space-x-3 text-gray-600 hover:text-red-600 transition-colors duration-300 py-2.5 px-4 rounded-lg hover:bg-red-100/50 group w-full text-left"
                       onClick={() => setIsOpen(false)}
                     >
                       <motion.div
@@ -370,7 +434,7 @@ const Navbar = () => {
               
               {/* Mobile Conditional CTA Button or Profile Options */}
               <motion.div
-                className="pt-4 border-t border-red-100/50"
+                className="pt-2 mt-1 border-t border-red-100/50"
                 variants={mobileItemVariants}
                 initial="closed"
                 animate={isOpen ? "open" : "closed"}
@@ -378,9 +442,50 @@ const Navbar = () => {
               >
                 {isLoggedIn ? (
                   <>
+                    {/* Dashboard link based on user role (mobile) */}
+                    {(user?.role === 'admin' || user?.role === 'moderator') && (
+                      <Link
+                        to="/dashboard/authority"
+                        className="flex items-center space-x-3 text-gray-600 hover:text-red-600 transition-colors duration-300 py-2.5 px-4 rounded-lg hover:bg-red-100/50 w-full"
+                        onClick={() => setIsOpen(false)}
+                      >
+                        <Info className="w-5 h-5" />
+                        <span>Dashboard</span>
+                      </Link>
+                    )}
+                    {user?.role === 'conductor' && (
+                      <Link
+                        to="/dashboard/conductor"
+                        className="flex items-center space-x-3 text-gray-600 hover:text-red-600 transition-colors duration-300 py-2.5 px-4 rounded-lg hover:bg-red-100/50 w-full"
+                        onClick={() => setIsOpen(false)}
+                      >
+                        <Mountain className="w-5 h-5" />
+                        <span>Dashboard</span>
+                      </Link>
+                    )}
+                    {user?.role === 'driver' && (
+                      <Link
+                        to="/dashboard/driver"
+                        className="flex items-center space-x-3 text-gray-600 hover:text-red-600 transition-colors duration-300 py-2.5 px-4 rounded-lg hover:bg-red-100/50 w-full"
+                        onClick={() => setIsOpen(false)}
+                      >
+                        <Bus className="w-5 h-5" />
+                        <span>Dashboard</span>
+                      </Link>
+                    )}
+                    {(!user?.role || user?.role === 'user') && (
+                      <Link
+                        to="/dashboard/user"
+                        className="flex items-center space-x-3 text-gray-600 hover:text-red-600 transition-colors duration-300 py-2.5 px-4 rounded-lg hover:bg-red-100/50 w-full"
+                        onClick={() => setIsOpen(false)}
+                      >
+                        <UserCircle className="w-5 h-5" />
+                        <span>Dashboard</span>
+                      </Link>
+                    )}
                     <Link
                       to="/profile"
-                      className="flex items-center space-x-3 text-gray-600 hover:text-red-600 transition-colors duration-300 py-3 px-4 rounded-lg hover:bg-red-100/50 w-full"
+                      className="flex items-center space-x-3 text-gray-600 hover:text-red-600 transition-colors duration-300 py-2.5 px-4 rounded-lg hover:bg-red-100/50 w-full"
                       onClick={() => setIsOpen(false)}
                     >
                       <UserCircle className="w-5 h-5" />

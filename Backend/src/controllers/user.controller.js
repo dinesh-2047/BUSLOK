@@ -121,7 +121,7 @@ const verifyOtp = asyncHandler(async (req, res) => {
     .cookie("accessToken", accessToken, options)
     .cookie("refreshToken", refreshToken, options)
     .status(200)
-    .json(new ApiResponse(200, { user: loggedInUser, refreshToken }, "OTP verified. You are now logged in."));
+  .json(new ApiResponse(200, { user: loggedInUser, refreshToken, pendingRoleApproval: !loggedInUser.roleApproved }, loggedInUser.roleApproved ? "OTP verified. You are now logged in." : "OTP verified. Awaiting admin role approval."));
 });
 
 
@@ -135,8 +135,7 @@ const loginUser = asyncHandler(async (req, res) => {
 
   if (!(username || email)) throw new ApiError(400, "Username or email is required");
 
-  const user = await User.findOne({ $or: [{ email }, { password }] });
-  if(!user) user = await User.findOne({ $or: [{ username }, { password }] });
+  let user = await User.findOne({ $or: [{ email }, { username }] });
   if (!user) throw new ApiError(404, "User does not exist");
   if (!user.isVerified) throw new ApiError(403, "Please verify your account with OTP before logging in.");
 
@@ -156,7 +155,7 @@ const loginUser = asyncHandler(async (req, res) => {
     .status(200)
     .cookie("accessToken", accessToken, options)
     .cookie("refreshToken", refreshToken, options)
-    .json(new ApiResponse(200, { user: loggedInUser, refreshToken }, "User logged in successfully"));
+    .json(new ApiResponse(200, { user: loggedInUser, refreshToken, pendingRoleApproval: !loggedInUser.roleApproved }, loggedInUser.roleApproved ? "User logged in successfully" : "Login successful. Awaiting admin role approval."));
 });
 
 
@@ -224,6 +223,25 @@ const changeCurrentPassword = asyncHandler(async (req, res) => {
   return res.status(200).json(new ApiResponse(200, {}, "Password changed successfully"));
 });
 
+// ADMIN: List users pending role approval
+const listPendingRoleApprovals = asyncHandler(async (req, res) => {
+  const pending = await User.find({ role: { $in: ['driver','conductor'] }, roleApproved: false, isVerified: true }).select('-password -refreshToken');
+  return res.status(200).json(new ApiResponse(200, pending, 'Pending role approvals fetched'));
+});
+
+// ADMIN: Approve or reject a user's role
+const approveUserRole = asyncHandler(async (req, res) => {
+  const { userId, approve } = req.body;
+  if (!userId || typeof approve === 'undefined') throw new ApiError(400, 'userId and approve are required');
+  const user = await User.findById(userId);
+  if (!user) throw new ApiError(404, 'User not found');
+  if (!['driver','conductor'].includes(user.role)) throw new ApiError(400, 'Role does not require approval');
+  if (!user.isVerified) throw new ApiError(400, 'User email/OTP not yet verified');
+  user.roleApproved = !!approve;
+  await user.save({ validateBeforeSave: false });
+  return res.status(200).json(new ApiResponse(200, { userId: user._id, roleApproved: user.roleApproved }, user.roleApproved ? 'Role approved' : 'Role marked unapproved'));
+});
+
 
 // GET CURRENT USER
 const getCurrentUser = asyncHandler(async (req, res) => {
@@ -276,6 +294,18 @@ const updateUserCoverImage = asyncHandler(async (req, res) => {
   return res.status(200).json(new ApiResponse(200, user, "Cover image updated successfully"));
 });
 
+// List users (admin/moderator) with optional role filter (driver/conductor)
+const listUsers = asyncHandler( async (req,res) => {
+  const { role } = req.query;
+  const filter = {};
+  if (role) {
+    if (!['driver','conductor','user','admin','moderator'].includes(role)) throw new ApiError(400,'Invalid role');
+    filter.role = role;
+  }
+  const users = await User.find(filter).select('_id fullName role roleApproved');
+  return res.status(200).json(new ApiResponse(200, users, 'Users fetched'));
+});
+
 export {
   registerUser,
   verifyOtp,
@@ -287,4 +317,7 @@ export {
   updateAccountDetails,
   updateUserAvatar,
   updateUserCoverImage
+  ,listPendingRoleApprovals
+  ,approveUserRole
+  ,listUsers
 };

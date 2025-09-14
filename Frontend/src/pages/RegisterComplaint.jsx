@@ -54,6 +54,7 @@ const RegisterComplaintPage = () => {
   const [duration, setDuration] = useState(0);
   const audioRef = useRef(null);
   const timerRef = useRef(null);
+  const recordingStartRef = useRef(null);
 
   // Complaint types
   const complaintTypes = [
@@ -73,7 +74,7 @@ const RegisterComplaintPage = () => {
       const handleLoadedMetadata = () => {
         const audioDuration = Math.round(audio.duration);
         if (audioDuration !== Infinity && audioDuration > 0) {
-          setDuration(audioDuration); // Use audio duration only if valid
+          setDuration(prev => (prev === 0 ? audioDuration : prev));
         }
       };
       audio.addEventListener('loadedmetadata', handleLoadedMetadata);
@@ -83,8 +84,6 @@ const RegisterComplaintPage = () => {
         URL.revokeObjectURL(url);
         audio.src = '';
       };
-    } else {
-      setDuration(0);
     }
   }, [audioRecording]);
 
@@ -103,7 +102,7 @@ const RegisterComplaintPage = () => {
 
   // Start recording timer
   const startTimer = () => {
-    setDuration(0); // Reset duration on new recording
+    setDuration(0); // UI shows counting seconds
     timerRef.current = setInterval(() => {
       setDuration((prev) => prev + 1);
     }, 1000);
@@ -137,14 +136,20 @@ const RegisterComplaintPage = () => {
       recorder.start(1000); // Collect data in 1-second chunks
       setMediaRecorder(recorder);
       setIsRecording(true);
+      recordingStartRef.current = Date.now();
       startTimer(); // Start the duration counter
       const audioChunks = [];
 
       recorder.ondataavailable = (e) => audioChunks.push(e.data);
       recorder.onstop = () => {
-        stopTimer(); // Stop the duration counter
+        stopTimer(); // Stop the live counter
         const blob = new Blob(audioChunks, { type: 'audio/webm' });
         setAudioRecording(blob);
+        // Final duration based on actual elapsed time (fallback if metadata fails)
+        if (recordingStartRef.current) {
+          const elapsed = Math.round((Date.now() - recordingStartRef.current) / 1000);
+          if (elapsed > 0) setDuration(elapsed);
+        }
         setIsPlaying(false);
         setIsRecording(false);
         stream.getTracks().forEach(track => track.stop());
@@ -166,18 +171,17 @@ const RegisterComplaintPage = () => {
   // Toggle audio playback
   const togglePlayPause = () => {
     const audio = audioRef.current;
-    if (audio) {
-      if (isPlaying) {
-        audio.pause();
-      } else {
-        audio.play().then(() => {
-          setIsPlaying(true);
-        }).catch((err) => {
+    if (!audio) return;
+    if (isPlaying) {
+      audio.pause();
+      setIsPlaying(false);
+    } else {
+      audio.play()
+        .then(() => setIsPlaying(true))
+        .catch((err) => {
           console.error('Playback Error:', err);
           setError('Failed to play audio. Ensure the recording is valid.');
         });
-      }
-      setIsPlaying(!isPlaying);
     }
   };
 
@@ -333,6 +337,8 @@ const RegisterComplaintPage = () => {
                   >
                     Re-record
                   </button>
+                  {/* Hidden audio element for playback & metadata */}
+                  <audio ref={audioRef} className="hidden" preload="metadata" />
                 </div>
               )}
             </div>

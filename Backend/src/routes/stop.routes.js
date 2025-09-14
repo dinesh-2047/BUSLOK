@@ -4,6 +4,7 @@ import {
   getAllStops,
   updateStop,
   deleteStop,
+  getStopById
 } from "../controllers/stop.controller.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 
@@ -12,9 +13,11 @@ import { verifyJWT } from "../middlewares/auth.middleware.js";
 const router = Router();
 router.use(verifyJWT);
 
-router.post("/add", addStop); // Add Stop
-router.get("/", getAllStops); // Get Stops
-router.put("/update/:id", updateStop); // Update Stop
-router.delete("/delete/:id", deleteStop); // Delete Stop
+
+router.post("/", addStop); // POST /api/stops
+router.get("/", getAllStops); // GET /api/stops
+router.get("/:id", getStopById); // GET /api/stops/:id
+router.put("/:id", updateStop); // PUT /api/stops/:id
+router.delete("/:id", deleteStop); // DELETE /api/stops/:id
 
 export default router;
