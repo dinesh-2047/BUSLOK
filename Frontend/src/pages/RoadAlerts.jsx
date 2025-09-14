@@ -1,5 +1,5 @@
 import { SERVER } from '../api/api';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, Search, AlertTriangle, Clock, User, ThumbsUp, ThumbsDown, MessageCircle, Filter, Loader2, CheckCircle2, XCircle, Edit, PlusCircle, ShieldCheck } from 'lucide-react';
 import axios from 'axios';
@@ -15,10 +15,10 @@ const RoadAlerts = () => {
   const [pages, setPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [pageSize, setPageSize] = useState(6);
-  const pollingRef = useRef(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [activeFilter, setActiveFilter] = useState('All');
+  const [lastUpdated, setLastUpdated] = useState(null);
 
   const locations = ['All', 'Mumbai', 'Delhi', 'Bangalore', 'Chennai', 'Kolkata'];
   const timeOptions = ['Today', '24 Hours', '1 Week'];
@@ -52,6 +52,7 @@ const RoadAlerts = () => {
         setPages(payload.pages || 1);
         setTotal(payload.total || (payload.items?.length || 0));
         setPage(payload.page || overridePage);
+        setLastUpdated(new Date());
       } else setError('Failed to fetch road alerts');
     } catch (err) {
       console.error('Fetch Alerts Error:', err.response?.data || err.message);
@@ -62,11 +63,7 @@ const RoadAlerts = () => {
   useEffect(() => { fetchAlerts(1); }, [activeFilter, pageSize]);
   useEffect(() => { const debounce = setTimeout(()=> fetchAlerts(1), 400); return ()=> clearTimeout(debounce); }, [searchTerm]);
 
-  // Poll every 15s to update verification status & new items (lightweight)
-  useEffect(()=>{
-    pollingRef.current = setInterval(()=> fetchAlerts(page), 15000);
-    return ()=> clearInterval(pollingRef.current);
-  }, [page, activeFilter, pageSize, searchTerm]);
+  // Auto-refresh disabled as per request; manual refresh via button only.
 
   const handleFilter = () => {
     const now = new Date();
@@ -344,7 +341,10 @@ const RoadAlerts = () => {
             )}
             {/* Pagination */}
             <div className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="text-xs text-gray-500">Showing page {page} of {pages} • {total} total alerts</div>
+              <div className="text-xs text-gray-500 flex flex-col sm:flex-row gap-1 sm:items-center">
+                <span>Showing page {page} of {pages} • {total} total alerts</span>
+                <span className="opacity-70">Last updated: {lastUpdated ? lastUpdated.toLocaleTimeString() : '—'}</span>
+              </div>
               <div className="flex items-center gap-2 flex-wrap">
                 <button disabled={page===1} onClick={()=> fetchAlerts(page-1)} className={`px-3 py-1.5 rounded-lg text-sm font-medium border ${page===1? 'opacity-40 cursor-not-allowed':'hover:bg-red-50'} `}>Prev</button>
                 {Array.from({length: pages}).slice(0,6).map((_,i)=>{
@@ -355,7 +355,7 @@ const RoadAlerts = () => {
                 <select value={pageSize} onChange={e=>{setPageSize(Number(e.target.value)); setPage(1);}} className="ml-2 border rounded-lg text-sm px-2 py-1">
                   {[6,9,12,18].map(s=> <option key={s} value={s}>{s}/page</option>)}
                 </select>
-                <button onClick={()=> refresh()} className="px-3 py-1.5 rounded-lg text-sm font-medium border hover:bg-red-50">Refresh</button>
+                <button onClick={()=> refresh()} disabled={isLoading} className={`px-3 py-1.5 rounded-lg text-sm font-medium border ${isLoading? 'opacity-50 cursor-not-allowed':'hover:bg-red-50'}`}>{isLoading? 'Loading...' : 'Refresh'}</button>
               </div>
             </div>
           </div>
