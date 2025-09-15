@@ -6,7 +6,7 @@ dayjs.extend(relativeTime);
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, FileText, Image as ImageIcon, Mic, MapPin, Bus, Clock, User, Loader2, ThumbsUp, ThumbsDown, MessageCircle, Filter, Search, Edit, Trash2 } from 'lucide-react';
+import { AlertTriangle, MapPin, Bus, Clock, Loader2, ThumbsUp, ThumbsDown, MessageCircle, Filter, Search, Edit, Trash2 } from 'lucide-react';
 import axios from 'axios';
 import { SERVER } from '../api/api';
 import { toast } from 'react-toastify';
@@ -245,125 +245,109 @@ const Complaints = () => {
               <p className="text-gray-600 text-center text-xl">No complaints found.</p>
             ) : (
               <motion.div 
-                className="space-y-6"
+                className="flex flex-col gap-5"
                 variants={containerVariants}
                 initial="hidden"
                 animate="visible"
               >
-                {filteredComplaints.map((complaint, index) => (
+                {filteredComplaints.map((complaint) => (
                   <motion.div
-                    key={index}
-                    className="bg-white rounded-lg shadow-md border border-gray-200"
+                    key={complaint._id || complaint.id}
+                    className="group bg-white/95 rounded-lg border border-red-100/50 shadow hover:shadow-md transition-all relative overflow-hidden flex flex-col h-full max-w-xl w-full mx-auto"
                     variants={cardVariants}
-                    whileHover={{ scale: 1.03, boxShadow: '0 10px 20px rgba(0, 0, 0, 0.1)' }}
+                    whileHover={{ scale: 1.01 }}
                   >
-                    {/* Header */}
-                    <div className="flex items-center p-3 border-b border-gray-200">
-                      <User className="w-6 h-6 text-gray-600 mr-2" />
-                      <span className="font-semibold text-gray-800">{complaint.fullName}</span>
-                      <span className="ml-auto text-gray-500 text-sm">
-                        {complaint.createdAt ? dayjs(complaint.createdAt).fromNow() : 'Just now'}
-                      </span>
-                      <span className={`ml-4 px-2 py-1 rounded text-xs font-bold ${
-                        complaint.status === 'pending' ? 'bg-yellow-200 text-yellow-800' :
-                        complaint.status === 'in-progress' ? 'bg-blue-200 text-blue-800' :
-                        complaint.status === 'resolved' ? 'bg-green-200 text-green-800' :
-                        complaint.status === 'rejected' ? 'bg-red-200 text-red-800' :
-                        ''
-                      }`}>
-                        {complaint.status ? complaint.status.replace(/-/g, ' ').toUpperCase() : 'PENDING'}
-                      </span>
-                    </div>
-
-                    {/* Image like Instagram post with placeholder */}
-                    <div className="w-full">
-                      {complaint.itemPhoto ? (
-                        <img src={complaint.itemPhoto} alt="Complaint Item" className="w-full h-64 object-cover" />
-                      ) : (
-                        <div className="w-full h-64 bg-gray-200 flex items-center justify-center">
-                          <ImageIcon className="w-16 h-16 text-gray-400" />
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Content */}
-                    <div className="p-3">
-                      {currentUserId && complaint.userId === currentUserId && (
-                        <div className="flex justify-end gap-2 mb-2">
-                          <button
-                            onClick={() => handleEditComplaint(complaint)}
-                            className="text-blue-600 hover:text-blue-800"
-                            title="Edit"
-                          >
-                            <Edit className="w-5 h-5" />
-                          </button>
-                          <button
-                            onClick={() => openDeleteModal(complaint._id)}
-                            className="text-red-600 hover:text-red-800"
-                            title="Delete"
-                          >
-                            <Trash2 className="w-5 h-5" />
-                          </button>
-                        </div>
-                      )}
-                      <div className={`inline-block px-2 py-1 rounded-full text-white text-xs mb-2 ${getTypeColor(complaint.type)}`}>
-                        {complaint.type.replace(/-/g, ' ').toUpperCase()}
+                    {/* Media: only show if available */}
+                    {complaint.itemPhoto && (
+                      <div className="w-full aspect-[5/4] bg-gray-100 border-b border-gray-200 flex items-center justify-center overflow-hidden">
+                        <img
+                          src={complaint.itemPhoto}
+                          alt="Complaint"
+                          className="object-cover w-full h-full"
+                          loading="lazy"
+                        />
                       </div>
-                      <p className="text-gray-700 mb-2">{complaint.description}</p>
+                    )}
 
-                      {/* Audio Player */}
+                    <div className="flex-1 flex flex-col px-3 py-2.5">
+                      <div className="flex items-center gap-2 mb-0.5">
+                        <div className="p-1 rounded-full bg-gradient-to-br from-red-500 to-orange-500 text-white shadow-sm">
+                          <AlertTriangle className="w-3.5 h-3.5" />
+                        </div>
+                        <h3 className="text-sm font-semibold text-black truncate max-w-[10rem] md:max-w-[14rem]">
+                          {complaint.fullName || 'User'}
+                        </h3>
+                        <span className="text-[11px] text-gray-500 ml-auto">
+                          {complaint.createdAt ? dayjs(complaint.createdAt).fromNow() : 'Just now'}
+                        </span>
+                        {complaint.status && (
+                          <span className={`inline-flex items-center gap-1 text-white text-[9px] font-semibold px-1.5 py-0.5 rounded-full ml-2 ${
+                            complaint.status === 'pending' ? 'bg-yellow-500' :
+                            complaint.status === 'in-progress' ? 'bg-blue-500' :
+                            complaint.status === 'resolved' ? 'bg-green-600' :
+                            complaint.status === 'rejected' ? 'bg-red-600' : 'bg-gray-500'
+                          }`}>
+                            {complaint.status.replace(/-/g, ' ')}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-gray-600">
+                        <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-medium ${getTypeColor(complaint.type)} text-white`}>
+                          {complaint.type?.replace(/-/g, ' ') || 'complaint'}
+                        </span>
+                        {complaint.busNumber && (
+                          <span className="inline-flex items-center gap-1"><Bus className="w-3.5 h-3.5 text-red-500" />{complaint.busNumber}</span>
+                        )}
+                        {complaint.place && (
+                          <span className="inline-flex items-center gap-1"><MapPin className="w-3.5 h-3.5 text-orange-500" />{complaint.place}</span>
+                        )}
+                        {complaint.busRoute && (
+                          <span className="inline-flex items-center gap-1"><MapPin className="w-3.5 h-3.5 text-rose-500" />{complaint.busRoute}</span>
+                        )}
+                        {complaint.busTiming && (
+                          <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5 text-amber-600" />{complaint.busTiming}</span>
+                        )}
+                      </div>
+
+                      {complaint.description && (
+                        <p className="mt-1 text-[13px] text-gray-700 leading-snug">
+                          {complaint.description}
+                        </p>
+                      )}
+
+                      {/* Audio (only if present) */}
                       {complaint.audioRecording && (
-                        <div className="mb-2">
-                          <audio controls className="w-full">
+                        <div className="mt-2">
+                          <audio controls preload="none" className="w-full h-8">
                             <source src={complaint.audioRecording} type="audio/mpeg" />
                             Your browser does not support the audio element.
                           </audio>
                         </div>
                       )}
 
-                      {/* Details */}
-                      <div className="text-gray-600 text-sm space-y-1">
-                        {complaint.busNumber && (
-                          <div className="flex items-center gap-1">
-                            <Bus className="w-4 h-4" />
-                            <span>Bus: {complaint.busNumber}</span>
-                          </div>
-                        )}
-                        {complaint.place && (
-                          <div className="flex items-center gap-1">
-                            <MapPin className="w-4 h-4" />
-                            <span>Place: {complaint.place}</span>
-                          </div>
-                        )}
-                        {complaint.busRoute && (
-                          <div className="flex items-center gap-1">
-                            <MapPin className="w-4 h-4" />
-                            <span>Route: {complaint.busRoute}</span>
-                          </div>
-                        )}
-                        {complaint.busTiming && (
-                          <div className="flex items-center gap-1">
-                            <Clock className="w-4 h-4" />
-                            <span>Time: {complaint.busTiming}</span>
-                          </div>
+                      {/* Actions */}
+                      <div className="flex flex-wrap gap-2.5 mt-2 text-gray-600 items-center border-t border-red-100 pt-1.5 text-[11px]">
+                        <button className="flex items-center gap-1 hover:text-red-500 transition-colors">
+                          <ThumbsUp className="w-3.5 h-3.5" /> {complaint.upvotes || 0}
+                        </button>
+                        <button className="flex items-center gap-1 hover:text-red-500 transition-colors">
+                          <ThumbsDown className="w-3.5 h-3.5" /> {complaint.downvotes || 0}
+                        </button>
+                        <button className="flex items-center gap-1 hover:text-red-500 transition-colors">
+                          <MessageCircle className="w-4 h-4" /> {complaint.comments || 0}
+                        </button>
+                        {currentUserId && complaint.userId === currentUserId && (
+                          <>
+                            <button onClick={() => handleEditComplaint(complaint)} className="flex items-center gap-1 text-blue-600 hover:text-blue-700 font-semibold">
+                              <Edit className="w-3.5 h-3.5" /> Edit
+                            </button>
+                            <button onClick={() => openDeleteModal(complaint._id)} className="flex items-center gap-1 text-red-600 hover:text-red-700 font-semibold">
+                              <Trash2 className="w-3.5 h-3.5" /> Delete
+                            </button>
+                          </>
                         )}
                       </div>
-                    </div>
-
-                    {/* Actions */}
-                    <div className="flex justify-between items-center p-3 border-t border-gray-200">
-                      <div className="flex space-x-4 text-gray-600">
-                        <button className="flex items-center gap-1 hover:text-red-500">
-                          <ThumbsUp className="w-5 h-5" /> {complaint.upvotes || 0}
-                        </button>
-                        <button className="flex items-center gap-1 hover:text-red-500">
-                          <ThumbsDown className="w-5 h-5" /> {complaint.downvotes || 0}
-                        </button>
-                        <button className="flex items-center gap-1 hover:text-red-500">
-                          <MessageCircle className="w-5 h-5" /> {complaint.comments || 0}
-                        </button>
-                      </div>
-                      {/* Removed bottom edit/delete icons as requested */}
                     </div>
                   </motion.div>
                 ))}
