@@ -20,7 +20,8 @@ router.post("/", addBus); // frontend uses POST /api/v1/buses
 router.get("/", getAllBuses); // GET /api/buses
 router.get("/:id", getBusById); // GET /api/buses/:id
 router.put("/update/:id", updateBus); // PUT /api/buses/:id
-router.delete("/delete/:id", deleteBus); // DELETE /api/buses/:id
+router.delete("/delete/:id", deleteBus); // legacy delete
+router.delete("/:id", deleteBus); // DELETE /api/buses/:id (alias for admin UI)
 router.post('/:id/assign', assignBus);
 router.post('/:id/unassign', unassignBus);
 

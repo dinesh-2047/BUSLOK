@@ -34,6 +34,7 @@ import roadAlertRouter from './routes/roadAlert.routes.js'
 import scheduleRouter from './routes/schedule.routes.js'
 import driverRouter from './routes/driver.routes.js'
 import conductorRouter from './routes/conductor.routes.js'
+import rewardsRouter from './routes/rewards.routes.js'
 import { autoUnassignSweep } from './controllers/bus.controller.js';
 
 
@@ -48,6 +49,7 @@ app.use("/api/v1/road-alerts", roadAlertRouter);
 app.use("/api/v1/schedules", scheduleRouter);
 app.use("/api/v1/driver", driverRouter);
 app.use("/api/v1/conductor", conductorRouter);
+app.use("/api/v1/rewards", rewardsRouter);
 
 // Seed Punjab stops on server start
 ensurePunjabStops().then(() => {

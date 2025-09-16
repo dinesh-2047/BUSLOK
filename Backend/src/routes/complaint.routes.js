@@ -7,8 +7,9 @@ import {
   getComplaint,
   getAllComplaints
 } from '../controllers/complaint.controller.js';
+import { updateComplaintStatus } from '../controllers/complaint.controller.js';
 import { upload } from '../middlewares/multer.middleware.js';
-import { verifyJWT } from '../middlewares/auth.middleware.js';
+import { verifyJWT, requireAdmin } from '../middlewares/auth.middleware.js';
 
 const router = express.Router();
 
@@ -38,5 +39,6 @@ router.put(
 router.delete('/delete/:id', deleteComplaint);
 router.get('/:id', getComplaint);
 router.get('/', getAllComplaints);
+router.patch('/:id/status', requireAdmin('admin','moderator'), updateComplaintStatus);
 
 export default router;

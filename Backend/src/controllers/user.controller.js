@@ -4,6 +4,7 @@ import { User } from "../models/user.model.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { sendMail } from "../utils/mailSender.js";
+import { Points } from "../models/points.model.js";
 // In-memory store for pending registrations
 const pendingRegistrations = {};
 import { generateOTP } from "../utils/generateOTP.js";
@@ -306,6 +307,63 @@ const listUsers = asyncHandler( async (req,res) => {
   return res.status(200).json(new ApiResponse(200, users, 'Users fetched'));
 });
 
+// Export block will be at the end to include extra handlers
+
+// Leaderboard and History additions
+const leaderboard = asyncHandler(async (req, res) => {
+  if (String(req.query.me).toLowerCase() === 'true') {
+    const aggMine = await Points.aggregate([
+      { $match: { user: req.user._id } },
+      { $group: { _id: '$user', total: { $sum: '$points' } } },
+    ]);
+    const myTotal = aggMine?.[0]?.total || 0;
+    const rankAgg = await Points.aggregate([
+      { $group: { _id: '$user', total: { $sum: '$points' } } },
+      { $match: { total: { $gt: myTotal } } },
+      { $count: 'higher' },
+    ]);
+    const higher = rankAgg?.[0]?.higher || 0;
+    const meUser = await User.findById(req.user._id).select('_id fullName username avatar').lean();
+    const mine = [{ _id: req.user._id, rank: higher + 1, co2Saved: Math.max(0, myTotal), fullName: meUser?.fullName || '', username: meUser?.username || '', avatar: meUser?.avatar || '' }];
+    return res.status(200).json(new ApiResponse(200, mine, 'My rank'));
+  }
+
+  // Top 100 leaderboard
+  const totals = await Points.aggregate([
+    { $group: { _id: '$user', total: { $sum: '$points' } } },
+    { $sort: { total: -1 } },
+    { $limit: 100 },
+  ]);
+  const users = await User.find({ _id: { $in: totals.map(t => t._id) } }).select('_id fullName username avatar').lean();
+  const userMap = new Map(users.map(u => [String(u._id), u]));
+  const result = totals.map((t, idx) => ({
+    _id: t._id,
+    rank: idx + 1,
+    co2Saved: Math.max(0, t.total),
+    fullName: userMap.get(String(t._id))?.fullName || '',
+    username: userMap.get(String(t._id))?.username || '',
+    avatar: userMap.get(String(t._id))?.avatar || '',
+  }));
+  return res.status(200).json(new ApiResponse(200, result, 'Leaderboard'));
+});
+
+const myHistory = asyncHandler(async (req, res) => {
+  // Use positive ticket points entries as travel events
+  const entries = await Points.find({ user: req.user._id, source: 'ticket', points: { $gt: 0 } })
+    .sort({ createdAt: -1 })
+    .lean();
+  const history = entries.map(e => ({
+    date: e.meta?.date ? new Date(`${e.meta.date}T${(e.meta.time||'00:00')}:00`) : e.createdAt,
+    from: e.meta?.from || '',
+    to: e.meta?.to || '',
+    ticketNumber: e.meta?.ticketNumber || '',
+    points: e.points,
+    routeName: e.meta?.from && e.meta?.to ? `${e.meta.from} → ${e.meta.to}` : 'Ticket Ride',
+    busNumber: e.meta?.busNumber || '',
+  }));
+  return res.status(200).json(new ApiResponse(200, history, 'Travel history'));
+});
+
 export {
   registerUser,
   verifyOtp,
@@ -316,8 +374,10 @@ export {
   getCurrentUser,
   updateAccountDetails,
   updateUserAvatar,
-  updateUserCoverImage
-  ,listPendingRoleApprovals
-  ,approveUserRole
-  ,listUsers
+  updateUserCoverImage,
+  listPendingRoleApprovals,
+  approveUserRole,
+  listUsers,
+  leaderboard,
+  myHistory,
 };

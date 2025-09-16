@@ -86,11 +86,25 @@ const getAllComplaints = asyncHandler(async (req, res) => {
   return res.status(200).json(new ApiResponse(200, complaints, 'All complaints fetched successfully'));
 });
 
+// Admin: update complaint status
+ const updateComplaintStatus = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const { status } = req.body;
+  const allowed = ['pending','in-progress','resolved','rejected'];
+  if (!allowed.includes(status)) throw new ApiError(400,'Invalid status');
+  const updated = await Complaint.findByIdAndUpdate(id, { status }, { new: true });
+  if (!updated) throw new ApiError(404,'Complaint not found');
+  return res.status(200).json(new ApiResponse(200, updated, 'Status updated'));
+});
+
 export {
   createComplaint,
   updateComplaint,
   deleteComplaint,
   getComplaint,
-  getAllComplaints
+  getAllComplaints,
+  updateComplaintStatus
 };
+
+
 
