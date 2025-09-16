@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useEffect as useEffectProfile } from 'react';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
@@ -61,6 +61,8 @@ const Complaints = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [currentUserId, setCurrentUserId] = useState(null);
+  const [highlightId, setHighlightId] = useState(null);
+  const cardRefs = useRef({});
 
   // Fetch current user ID on mount
   useEffectProfile(() => {
@@ -116,7 +118,22 @@ const Complaints = () => {
       }
     };
     fetchComplaints();
+    const params = new URLSearchParams(window.location.search);
+    const h = params.get('highlight');
+    if (h) setHighlightId(h);
   }, []);
+
+  useEffect(() => {
+    if (!highlightId) return;
+    const el = cardRefs.current[highlightId];
+    if (el) {
+      setTimeout(() => {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('ring-2','ring-orange-400');
+        setTimeout(() => el.classList.remove('ring-2','ring-orange-400'), 2200);
+      }, 300);
+    }
+  }, [highlightId, filteredComplaints]);
 
   const handleFilter = () => {
     const now = new Date();
@@ -253,6 +270,7 @@ const Complaints = () => {
                 {filteredComplaints.map((complaint) => (
                   <motion.div
                     key={complaint._id || complaint.id}
+                    ref={el => { if (complaint._id) cardRefs.current[complaint._id] = el; }}
                     className="group bg-white/95 rounded-lg border border-red-100/50 shadow hover:shadow-md transition-all relative overflow-hidden flex flex-col h-full max-w-xl w-full mx-auto"
                     variants={cardVariants}
                     whileHover={{ scale: 1.01 }}

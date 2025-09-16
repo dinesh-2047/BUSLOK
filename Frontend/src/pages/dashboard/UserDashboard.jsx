@@ -14,6 +14,7 @@ const UserDashboard = () => {
   const [co2Saved, setCo2Saved] = useState(0);
   const [history, setHistory] = useState([]); // buses traveled
   const [rewards, setRewards] = useState([]);
+  const [points, setPoints] = useState(0);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -21,16 +22,21 @@ const UserDashboard = () => {
       try {
         const userRes = await axios.get(`${SERVER}/api/v1/users/current-user`, { withCredentials: true });
         setUser(userRes.data.data);
-        const complaintsRes = await axios.get(`${SERVER}/api/v1/complaints/user`, { withCredentials: true });
-        setComplaints(complaintsRes.data.data || []);
+  // My complaints (via rewards router helper)
+  const complaintsRes = await axios.get(`${SERVER}/api/v1/rewards/my-complaints`, { withCredentials: true });
+  setComplaints(complaintsRes.data.data || []);
         // TODO: Replace with real CO2 saved API or calculation
         setCo2Saved(userRes.data.data?.co2Saved || 0);
-        // Fetch travel history (buses traveled)
-        const historyRes = await axios.get(`${SERVER}/api/v1/users/history`, { withCredentials: true });
-        setHistory(historyRes.data.data || []);
-        // Fetch rewards for CO2 saved
-        const rewardsRes = await axios.get(`${SERVER}/api/v1/users/rewards`, { withCredentials: true });
-        setRewards(rewardsRes.data.data || []);
+        // Fetch travel history from ticket awards
+        try {
+          const historyRes = await axios.get(`${SERVER}/api/v1/users/history`, { withCredentials: true });
+          setHistory(historyRes.data.data || []);
+        } catch {}
+  // Fetch available rewards and my points
+  const rewardsRes = await axios.get(`${SERVER}/api/v1/rewards/list`, { withCredentials: true });
+  setRewards(rewardsRes.data.data || []);
+  const pointsRes = await axios.get(`${SERVER}/api/v1/rewards/points`, { withCredentials: true });
+  setPoints(pointsRes.data.data?.total || 0);
       } catch (err) {
         setError('Failed to load dashboard data.');
         toast.error('Failed to load dashboard data.');
@@ -87,8 +93,9 @@ const UserDashboard = () => {
           </motion.div>
           <motion.div className="bg-gradient-to-r from-emerald-500 to-green-400 text-white rounded-xl p-6 flex flex-col items-center shadow-lg" whileHover={{ scale: 1.05 }}>
             <Leaf className="w-8 h-8 mb-2" />
-            <div className="text-3xl font-bold">{co2Saved} kg</div>
-            <div className="text-sm">CO₂ Saved</div>
+            <div className="text-3xl font-bold">{points}</div>
+            <div className="text-sm">Reward Points</div>
+            <a href="/leaderboard" className="mt-2 text-xs underline opacity-90">View Leaderboard</a>
           </motion.div>
         </motion.div>
 
@@ -98,22 +105,43 @@ const UserDashboard = () => {
           <div className="bg-white/80 rounded-2xl shadow-lg border border-orange-100/20 p-6">
             <h2 className="text-xl font-bold text-orange-600 mb-3">Travel History</h2>
             {loading ? <div className="text-gray-500">Loading...</div> : history.length === 0 ? <div className="text-gray-500">No travel history found.</div> : (
-              <ul className="list-disc list-inside text-gray-700 max-h-40 overflow-y-auto">
+              <div className="space-y-2 max-h-48 overflow-y-auto">
                 {history.map((h, i) => (
-                  <li key={i}>Bus #{h.busNumber} on route <span className="font-semibold text-orange-600">{h.routeName}</span> ({new Date(h.date).toLocaleDateString()})</li>
+                  <div key={i} className="flex items-center justify-between border rounded-lg p-2">
+                    <div>
+                      <div className="text-sm"><span className="font-semibold text-orange-600">{h.routeName}</span></div>
+                      <div className="text-xs text-gray-600">{h.from && h.to ? `${h.from} → ${h.to}` : ''}</div>
+                    </div>
+                    <div className="text-xs text-gray-500">{new Date(h.date).toLocaleString()}</div>
+                  </div>
                 ))}
-              </ul>
+              </div>
             )}
           </div>
           {/* Rewards */}
           <div className="bg-white/80 rounded-2xl shadow-lg border border-green-100/20 p-6">
-            <h2 className="text-xl font-bold text-green-600 mb-3">Your Rewards</h2>
-            {loading ? <div className="text-gray-500">Loading...</div> : rewards.length === 0 ? <div className="text-gray-500">No rewards yet. Save more CO₂ to earn rewards!</div> : (
-              <ul className="list-disc list-inside text-gray-700 max-h-40 overflow-y-auto">
-                {rewards.map((r, i) => (
-                  <li key={i}><span className="font-semibold text-green-700">{r.title}</span> - {r.description}</li>
+            <h2 className="text-xl font-bold text-green-600 mb-3">Available Rewards</h2>
+            {loading ? <div className="text-gray-500">Loading...</div> : rewards.length === 0 ? <div className="text-gray-500">No rewards configured yet.</div> : (
+              <div className="space-y-3 max-h-56 overflow-y-auto">
+                {rewards.map((r) => (
+                  <div key={r._id} className="flex items-center justify-between border rounded-lg p-3">
+                    <div>
+                      <div className="font-semibold text-green-700">{r.title}</div>
+                      <div className="text-xs text-gray-600">{r.description}</div>
+                    </div>
+                    <button
+                      onClick={async ()=>{
+                        try { await axios.post(`${SERVER}/api/v1/rewards/claim`, { rewardId: r._id }, { withCredentials: true }); toast.success('Reward claimed (pending approval)'); }
+                        catch(e){ toast.error(e.response?.data?.message || 'Failed to claim'); }
+                      }}
+                      disabled={points < r.costPoints}
+                      className={`px-3 py-1.5 rounded-lg text-sm ${points >= r.costPoints ? 'bg-green-600 text-white' : 'bg-gray-200 text-gray-500 cursor-not-allowed'}`}
+                    >
+                      Redeem ({r.costPoints})
+                    </button>
+                  </div>
                 ))}
-              </ul>
+              </div>
             )}
           </div>
         </div>
@@ -143,7 +171,7 @@ const UserDashboard = () => {
                 </thead>
                 <tbody>
                   {complaints.map((c, i) => (
-                    <motion.tr key={c._id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className="hover:bg-orange-50 transition-colors">
+                    <motion.tr key={c._id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className="hover:bg-orange-50 transition-colors cursor-pointer" onClick={()=> window.location.href = `/complaints?highlight=${c._id}`}>
                       <td className="px-4 py-2 capitalize flex items-center gap-2">
                         <AlertTriangle className="w-4 h-4 text-red-400" />
                         {c.type.replace(/-/g, ' ')}

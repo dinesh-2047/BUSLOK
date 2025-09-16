@@ -336,7 +336,7 @@ const AuthorityDashboard = () => {
                       <td className="px-4 py-2 flex gap-2">
                         {c.status !== 'resolved' && (
                           <>
-                            <button onClick={() => handleStatusChange(c._id, 'working')} className="bg-orange-500 hover:bg-orange-600 text-white px-3 py-1 rounded flex items-center gap-1"><Edit3 className="w-4 h-4" />Working</button>
+                            <button onClick={() => handleStatusChange(c._id, 'in-progress')} className="bg-orange-500 hover:bg-orange-600 text-white px-3 py-1 rounded flex items-center gap-1"><Edit3 className="w-4 h-4" />In Progress</button>
                             <button onClick={() => handleStatusChange(c._id, 'resolved')} className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded flex items-center gap-1"><CheckCircle className="w-4 h-4" />Resolve</button>
                           </>
                         )}
