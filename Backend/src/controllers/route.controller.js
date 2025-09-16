@@ -208,10 +208,10 @@ export const updateRoute = asyncHandler(async (req, res) => {
     route.reachTime = finalDestinationTime;
     // automated mode distance stays 0 unless user supplies providedTotalDistance
     route.distance = Number(providedTotalDistance || 0);
-  } else {
-    if (name) route.name = name;
-    if (isActive !== undefined) route.isActive = isActive;
   }
+  // Apply common updates (allow name/isActive to change regardless of branch)
+  if (name) route.name = name;
+  if (isActive !== undefined) route.isActive = isActive;
   await route.save();
   res.status(200).json(new ApiResponse(200, route, 'Route updated successfully'));
 });

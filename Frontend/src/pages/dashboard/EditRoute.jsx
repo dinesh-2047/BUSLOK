@@ -66,7 +66,14 @@ export default function EditRoute() {
       await axios.put(`${SERVER}/api/v1/routes/${id}`, payload, { withCredentials: true });
       navigate('/dashboard/manage');
     } catch (err) {
-      setError(err?.response?.data?.message || 'Failed to save route');
+      const status = err?.response?.status;
+      if (status === 403) {
+        setError('Only admins can update routes. Please sign in with an admin account.');
+      } else if (status === 400) {
+        setError(err?.response?.data?.message || 'Validation error. Please verify times and distances.');
+      } else {
+        setError(err?.response?.data?.message || 'Failed to save route');
+      }
     } finally { setSaving(false); }
   };
 

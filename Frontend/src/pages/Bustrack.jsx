@@ -29,6 +29,45 @@ const extractStops = (bus) => {
     .filter(Boolean);
 };
 
+// Fuzzy helpers
+const tokenize = (s) => normalizeStop(s).split(/[^a-z0-9]+/).filter(Boolean);
+const levenshtein = (a, b) => {
+  if (a === b) return 0;
+  const m = a.length, n = b.length;
+  if (m === 0) return n; if (n === 0) return m;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + cost
+      );
+    }
+  }
+  return dp[m][n];
+};
+const fuzzyMatch = (stopName, query) => {
+  const k = normalizeStop(stopName);
+  const q = normalizeStop(query);
+  if (!q) return false;
+  if (k.includes(q)) return true; // substring match
+  const kTokens = tokenize(k);
+  const qTokens = tokenize(q);
+  // each query token should approximately match some stop token
+  const THRESH = 2; // allow small typos
+  let matched = 0;
+  for (const qt of qTokens) {
+    const ok = kTokens.some(kt => kt.startsWith(qt) || kt.includes(qt) || levenshtein(kt, qt) <= THRESH);
+    if (ok) matched++;
+  }
+  // require at least half the tokens to match for multi-token queries; otherwise single token match
+  return qTokens.length <= 1 ? matched >= 1 : matched >= Math.ceil(qTokens.length / 2);
+};
+
 const BusTrack = () => {
   const [source, setSource] = useState('');
   const [destination, setDestination] = useState('');
@@ -36,6 +75,7 @@ const BusTrack = () => {
   const [destOpen, setDestOpen] = useState(false);
 
   const [buses, setBuses] = useState([]);
+  const [routes, setRoutes] = useState([]);
   const [searchResults, setSearchResults] = useState([]);
   const [filteredBuses, setFilteredBuses] = useState([]);
 
@@ -71,17 +111,55 @@ const BusTrack = () => {
     fetchBuses();
   }, []);
 
+  // Fetch routes (to get populated stop names for accurate suggestions)
+  useEffect(() => {
+    const fetchRoutes = async () => {
+      try {
+        const res = await axios.get(`${SERVER}/api/v1/routes`, { withCredentials: true });
+        if (res.data?.statusCode === 200) {
+          setRoutes(res.data.data || []);
+        }
+      } catch (err) {
+        // Non-fatal; fall back to bus-provided route strings if route fetch fails
+        console.warn('Fetch Routes Warning:', err.response?.data || err.message);
+      }
+    };
+    fetchRoutes();
+  }, []);
+
+  // Build routeId -> [stopName] map from populated routes
+  const routeStopsById = useMemo(() => {
+    const map = new Map();
+    for (const r of routes || []) {
+      const id = r?._id || r?.id;
+      if (!id) continue;
+      const stops = Array.isArray(r?.stops)
+        ? r.stops.map((s) => s?.stop?.name).filter(Boolean)
+        : [];
+      map.set(id, stops);
+    }
+    return map;
+  }, [routes]);
+
+  // Prefer route-populated stops when available
+  const getBusStops = (bus) => {
+    const rid = bus?.routeId;
+    const fromRoute = rid ? routeStopsById.get(rid) : null;
+    if (fromRoute && fromRoute.length) return fromRoute;
+    return extractStops(bus);
+  };
+
   // Build unique stops list from all routes
   const allStops = useMemo(() => {
     const map = new Map(); // key: normalized, value: original case
     for (const b of buses) {
-      for (const s of extractStops(b)) {
+      for (const s of getBusStops(b)) {
         const key = normalizeStop(s);
         if (key && !map.has(key)) map.set(key, s.trim());
       }
     }
     return Array.from(map.values()).sort((a, b) => a.localeCompare(b));
-  }, [buses]);
+  }, [buses, routeStopsById]);
 
   const isValidStop = (val) => allStops.some((s) => normalizeStop(s) === normalizeStop(val));
 
@@ -89,16 +167,26 @@ const BusTrack = () => {
   const buildSuggestions = (query) => {
     const q = normalizeStop(query);
     if (!q) return [];
-    const ranked = allStops
-      .map((s) => ({ s, k: normalizeStop(s) }))
-      .filter(({ k }) => !q || k.includes(q))
+    const enriched = allStops.map((s) => {
+      const k = normalizeStop(s);
+      const kTokens = tokenize(k);
+      const qTokens = tokenize(q);
+      const starts = k.startsWith(q) || kTokens.some(t => t.startsWith(qTokens[0] || ''));
+      // distance score: best token distance vs first q token
+      const firstQ = qTokens[0] || '';
+      const bestDist = Math.min(...kTokens.map(t => levenshtein(t, firstQ)), 10);
+      return { s, k, starts, bestDist, ok: fuzzyMatch(s, query) };
+    });
+    const ranked = enriched
+      .filter(x => x.ok)
       .sort((a, b) => {
-        const as = a.k.startsWith(q) ? 0 : 1;
-        const bs = b.k.startsWith(q) ? 0 : 1;
-        return as - bs || a.s.localeCompare(b.s);
+        // prioritize startsWith, then lower distance, then alpha
+        if (a.starts !== b.starts) return a.starts ? -1 : 1;
+        if (a.bestDist !== b.bestDist) return a.bestDist - b.bestDist;
+        return a.s.localeCompare(b.s);
       })
-      .slice(0, 8)
-      .map(({ s }) => s);
+      .slice(0, 12)
+      .map(x => x.s);
     return ranked;
   };
 
@@ -116,7 +204,7 @@ const BusTrack = () => {
   }, [searchResults, filterStatus]);
 
   const coversSegment = (bus, src, dst) => {
-    const stops = extractStops(bus).map(normalizeStop);
+    const stops = getBusStops(bus).map(normalizeStop);
     const iSrc = stops.indexOf(normalizeStop(src));
     const iDst = stops.indexOf(normalizeStop(dst));
     return iSrc > -1 && iDst > -1 && iSrc < iDst;
@@ -319,7 +407,8 @@ const BusTrack = () => {
           >
             {filteredBuses.map((bus, index) => {
               const isActive = !!bus.rideActive;
-              const routeText = bus.route || extractStops(bus).join(' • ');
+              const busStops = getBusStops(bus);
+              const routeText = bus.route || busStops.join(' • ');
               return (
                 <motion.div
                   key={bus._id || bus.id || index}
@@ -355,7 +444,7 @@ const BusTrack = () => {
                     {/* Main Content */}
                     <div className="flex-1 min-w-0 p-4">
                       <div className="flex items-center gap-2 text-gray-800">
-                        <h3 className="text-base sm:text-lg font-semibold truncate">{bus.name || `Route`}</h3>
+                        <h3 className="text-base sm:text-lg font-semibold truncate">{bus.route || bus.busNumber || 'Route'}</h3>
                         <span className="text-xs text-gray-500">•</span>
                         <p className="text-xs sm:text-sm text-gray-600 truncate">{routeText || '—'}</p>
                       </div>
@@ -388,9 +477,9 @@ const BusTrack = () => {
                       </div>
 
                       {/* Stops chips */}
-                      {extractStops(bus).length > 0 && (
+                      {busStops.length > 0 && (
                         <div className="mt-3 flex items-center gap-2 overflow-x-auto scrollbar-thin pb-1">
-                          {extractStops(bus).map((s, i) => (
+                          {busStops.map((s, i) => (
                             <span key={i} className="shrink-0 px-2 py-0.5 rounded-full text-[11px] bg-gray-100 border text-gray-700">
                               {s}
                             </span>
