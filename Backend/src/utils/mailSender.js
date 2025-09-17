@@ -1,35 +1,30 @@
-import nodemailer from "nodemailer";
+import fetch from "node-fetch";
 
 /**
- * Send an email
- * @param {string} to - recipient email
- * @param {string} subject - email subject
- * @param {string} text - email body
+ * Send an email via Brevo API
  */
 export const sendMail = async (to, subject, text) => {
   try {
-    const transporter = nodemailer.createTransport({
-      host: process.env.EMAIL_HOST,  // e.g., smtp.gmail.com
-      port: process.env.EMAIL_PORT,  // 587 for TLS
-      secure: false,                 // false for TLS
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "accept": "application/json",
+        "api-key": process.env.BREVO_API_KEY, // store in Render env
+        "content-type": "application/json",
       },
+      body: JSON.stringify({
+        sender: { name: "BUSLOK", email: process.env.BREVO_SENDER },
+        to: [{ email: to }],
+        subject,
+        textContent: text,
+      }),
     });
 
-    const mailOptions = {
-      from: `"BUSLOK" <${process.env.EMAIL_USER}>`,
-      to,
-      subject,
-      text,
-    };
-
-    const info = await transporter.sendMail(mailOptions);
-    console.log("Email sent: ", info.messageId);
-    return info;
+    const data = await response.json();
+    console.log("Email sent:", data);
+    return data;
   } catch (error) {
-    console.error("Error sending email: ", error);
+    console.error("Error sending email:", error);
     throw new Error("Unable to send email");
   }
 };
