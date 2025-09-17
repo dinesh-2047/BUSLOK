@@ -47,9 +47,9 @@ const BusOnMap = () => {
     const now = Date.now();
     const last = lastRouteComputeRef.current;
     const movedMeters = last.lat && last.lng ? Math.hypot(bus.lat - last.lat, bus.lng - last.lng) * 111000 : Infinity;
-    if (!force && now - last.ts < 30000 && movedMeters < 50) return; // throttle
+    if (!force && now - last.ts < 10000 && movedMeters < 10) return; // throttle, more frequent for smoothness
     try {
-      // Always fetch route polyline to get ordered stops; destination = last stop in coordinates list (not ORS road line)
+      // Always fetch route polyline to get ordered stops; destination = last stop in coordinates list
       const poly = await axios.get(`${SERVER}/api/v1/routes/${bus.routeId}/polyline`, { withCredentials:true });
       const stopCoords = poly.data?.data?.coordinates || [];
       if (stopCoords.length < 2) return;
@@ -67,32 +67,72 @@ const BusOnMap = () => {
           destinationMarkerRef.current.setLatLng([lastStop.lat, lastStop.lng]);
         }
       }
-      // Build route line from current bus location to last stop using ORS for better road path
-      if (routePolylineRef.current) routePolylineRef.current.remove();
-      const apiKey = import.meta.env.VITE_OPENROUTE_API_KEY;
-      let drew = false;
-      if (apiKey) {
+
+      // Use OSRM for route calculation
+      // OSRM expects lon,lat order
+      const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${bus.lng},${bus.lat};${lastStop.lng},${lastStop.lat}?overview=full&geometries=geojson`;
+      let routeCoords = null, distance = null, duration = null;
+      try {
+        const osrmRes = await axios.get(osrmUrl);
+        const route = osrmRes.data?.routes?.[0];
+        if (route?.geometry?.coordinates) {
+          routeCoords = route.geometry.coordinates.map(c => [c[1], c[0]]); // [lat, lng]
+          distance = route.distance / 1000; // km
+          duration = route.duration / 60; // min
+        }
+      } catch {}
+
+      // Manual straight-line calculation
+      const toRad = deg => deg * Math.PI / 180;
+      const haversine = (lat1, lon1, lat2, lon2) => {
+        const R = 6371; // km
+        const dLat = toRad(lat2-lat1);
+        const dLon = toRad(lon2-lon1);
+        const a = Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)*Math.sin(dLon/2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      };
+      const straightDistance = haversine(bus.lat, bus.lng, lastStop.lat, lastStop.lng);
+
+      // Animate polyline update: only update points, don't remove/re-add
+      if (!routePolylineRef.current) {
+        // First time, draw polyline
+        routePolylineRef.current = L.polyline(routeCoords || [[bus.lat,bus.lng],[lastStop.lat,lastStop.lng]], { color:'#ef4444', weight:5, opacity:0.85 }).addTo(leafletMapRef.current);
+      } else {
+        // Update polyline points for smooth movement
+        routePolylineRef.current.setLatLngs(routeCoords || [[bus.lat,bus.lng],[lastStop.lat,lastStop.lng]]);
+      }
+
+      // Update bus info with both distances and ETA
+      setSelectedBus(prev => prev && prev.id === bus.id ? {
+        ...prev,
+        remainingDistanceKm: distance ?? straightDistance,
+        etaMinutes: duration ?? null,
+        straightDistanceKm: straightDistance
+      } : prev);
+      setBuses(prev => prev.map(b => b.id === bus.id ? {
+        ...b,
+        remainingDistanceKm: distance ?? straightDistance,
+        etaMinutes: duration ?? null,
+        straightDistanceKm: straightDistance
+      } : b));
+
+      // If user location available, calculate ETA from user to destination
+      if (userMarkerRef.current) {
+        const userLatLng = userMarkerRef.current.getLatLng();
+        const userOsrmUrl = `https://router.project-osrm.org/route/v1/driving/${userLatLng.lng},${userLatLng.lat};${lastStop.lng},${lastStop.lat}?overview=false`;
         try {
-          const url = `https://api.openrouteservice.org/v2/directions/driving-car?api_key=${apiKey}&start=${bus.lng},${bus.lat}&end=${lastStop.lng},${lastStop.lat}`;
-          const ors = await axios.get(url);
-          const feat = ors.data?.features?.[0];
-            if (feat?.geometry?.coordinates) {
-              const latLngs = feat.geometry.coordinates.map(c => [c[1], c[0]]);
-              routePolylineRef.current = L.polyline(latLngs, { color:'#ef4444', weight:5, opacity:0.85 }).addTo(leafletMapRef.current);
-              const summary = feat.properties?.summary;
-              if (summary) {
-                const remainingDistanceKm = (summary.distance || 0) / 1000;
-                const etaMinutes = (summary.duration || 0) / 60;
-                setSelectedBus(prev => prev && prev.id === bus.id ? { ...prev, remainingDistanceKm, etaMinutes } : prev);
-                setBuses(prev => prev.map(b => b.id === bus.id ? { ...b, remainingDistanceKm, etaMinutes } : b));
-              }
-              drew = true;
-            }
-        } catch {/* ignore ORS failure */}
+          const userOsrmRes = await axios.get(userOsrmUrl);
+          const userRoute = userOsrmRes.data?.routes?.[0];
+          if (userRoute) {
+            setSelectedBus(prev => prev && prev.id === bus.id ? {
+              ...prev,
+              userEtaMinutes: userRoute.duration / 60,
+              userDistanceKm: userRoute.distance / 1000
+            } : prev);
+          }
+        } catch {}
       }
-      if (!drew) {
-        routePolylineRef.current = L.polyline([[bus.lat,bus.lng],[lastStop.lat,lastStop.lng]], { color:'#ef4444', weight:5, opacity:0.85 }).addTo(leafletMapRef.current);
-      }
+
       lastRouteComputeRef.current = { ts: now, lat: bus.lat, lng: bus.lng };
     } catch {/* swallow errors */}
   };
@@ -162,7 +202,7 @@ const BusOnMap = () => {
           remainingDistanceKm: null,
           etaMinutes: null
         }));
-  setBuses(shapedAll.filter(b => b.rideActive));
+  setBuses(shapedAll); // Show all buses, not just active
       } catch {}
     };
     loadBuses();
@@ -241,7 +281,7 @@ const BusOnMap = () => {
   useEffect(() => {
     if(!leafletMapRef.current) return;
     const map = leafletMapRef.current;
-  const displayBuses = (userRole === 'driver' ? buses.filter(b => b.driverId) : buses).filter(b => b.rideActive);
+  const displayBuses = (userRole === 'driver' ? buses.filter(b => b.driverId) : buses); // Show all buses
     displayBuses.forEach(bus => {
       if (markersRef.current[bus.id]) return;
       if (!Number.isFinite(bus.lat) || !Number.isFinite(bus.lng)) return; // no marker yet
@@ -337,16 +377,18 @@ const BusOnMap = () => {
             </div>
             {!isMinimized && (
               <>
-                    <div className="grid grid-cols-2 gap-4 text-sm text-gray-700">
+                <div className="grid grid-cols-2 gap-4 text-sm text-gray-700">
                   <div><div className="font-medium">Route</div><div className="text-gray-600">{selectedBus.route || 'N/A'}</div></div>
-                  <div><div className="font-medium">Distance</div><div className="text-gray-600">{selectedBus.routeDistance} km</div></div>
+                  <div><div className="font-medium">Distance (Route)</div><div className="text-gray-600">{selectedBus.remainingDistanceKm ? selectedBus.remainingDistanceKm.toFixed(2) : 'N/A'} km</div></div>
+                  <div><div className="font-medium">Distance (Straight)</div><div className="text-gray-600">{selectedBus.straightDistanceKm ? selectedBus.straightDistanceKm.toFixed(2) : 'N/A'} km</div></div>
                   <div><div className="font-medium">Passengers</div><div className="text-gray-600">{selectedBus.passengerCount} / {selectedBus.capacity}</div></div>
                   <div><div className="font-medium">Delay</div><div className="text-gray-600">{selectedBus.delay}</div></div>
                   <div><div className="font-medium">Heading</div><div className="text-gray-600">{Math.round(selectedBus.heading || 0)}°</div></div>
                   <div><div className="font-medium">Status</div><div className="text-green-600 font-semibold">Active</div></div>
-                  {selectedBus.remainingDistanceKm != null && <div><div className="font-medium">Remaining</div><div className="text-gray-600">{selectedBus.remainingDistanceKm.toFixed(2)} km</div></div>}
-                  {selectedBus.etaMinutes != null && <div><div className="font-medium">ETA</div><div className="text-gray-600">{Math.round(selectedBus.etaMinutes)} min</div></div>}
-                      {!Number.isFinite(selectedBus.lat) && <div className="col-span-2 text-xs text-orange-500">Location not yet available for this bus.</div>}
+                  {selectedBus.etaMinutes != null && <div><div className="font-medium">ETA (Route)</div><div className="text-gray-600">{Math.round(selectedBus.etaMinutes)} min</div></div>}
+                  {selectedBus.userEtaMinutes != null && <div><div className="font-medium">Your ETA</div><div className="text-gray-600">{Math.round(selectedBus.userEtaMinutes)} min</div></div>}
+                  {selectedBus.userDistanceKm != null && <div><div className="font-medium">Your Distance</div><div className="text-gray-600">{selectedBus.userDistanceKm.toFixed(2)} km</div></div>}
+                  {!Number.isFinite(selectedBus.lat) && <div className="col-span-2 text-xs text-orange-500">Location not yet available for this bus.</div>}
                 </div>
                 <motion.button className="mt-4 w-full bg-gradient-to-r from-red-500 to-orange-500 text-white py-2 rounded-lg" whileHover={{ scale:1.05 }} whileTap={{ scale:0.95 }} onClick={() => { 
                   setSelectedBus(null); 
